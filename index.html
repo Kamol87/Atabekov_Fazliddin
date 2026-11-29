@@ -251,6 +251,7 @@
     const BOT_TOKEN = "7380854176:AAGDsiqGD5Gr55oLDbO1BGFfkH7F8f0FGdE";
     const ADMIN_CHAT_ID = "411931166";
     const TELEGRAM_USERNAME = "";
+    const MAX_TG_LEN = 3800;
 
     const CATALOG = {
       "Сосиски кг": [
@@ -519,16 +520,54 @@
 
       Object.values(cart).forEach(({ item, qty, returnedQty }) => {
         if (qty > 0) {
-          lines.push(`• ${item.name}: ${qty} шт. (${formatSum(qty * item.price)} сум)`);
+          lines.push(`• ${item.name} ×${qty} = ${formatSum(qty * item.price)}`);
         }
         const effectiveReturn = isReturnAllowed(item) ? returnedQty : 0;
         if (effectiveReturn > 0) {
-          lines.push(`↩ Возврат — ${item.name}: -${effectiveReturn} шт. (-${formatSum(effectiveReturn * item.price)} сум)`);
+          lines.push(`↩ Возврат ${item.name} ×${effectiveReturn} = -${formatSum(effectiveReturn * item.price)}`);
         }
         totalNet += qty * item.price - effectiveReturn * item.price;
       });
 
       return { lines, totalNet };
+    }
+
+    function splitIntoTelegramMessages(header, lines, footer) {
+      const messages = [];
+      let current = `${header}\n\n`;
+
+      for (const line of lines) {
+        if ((current + line + "\n").length > MAX_TG_LEN) {
+          messages.push(current.trim());
+          current = `${header} (продолжение)\n\n`;
+        }
+        current += `${line}\n`;
+      }
+
+      if ((current + "\n" + footer).length > MAX_TG_LEN) {
+        messages.push(current.trim());
+        messages.push(`${header} (итог)\n\n${footer}`);
+      } else {
+        current += `\n${footer}`;
+        messages.push(current.trim());
+      }
+
+      return messages;
+    }
+
+    async function sendTelegramText(text) {
+      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: ADMIN_CHAT_ID,
+          text
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.description || "Ошибка Telegram API");
+      }
     }
 
     const modal = document.getElementById("checkoutModal");
@@ -540,7 +579,7 @@
         alert("Выберите товары или позиции для возврата.");
         return;
       }
-      previewEl.textContent = `${lines.join("\n")}\n\nИтого к расчёту: ${formatSum(totalNet)} сум`;
+      previewEl.textContent = `${lines.join("\n")}\n\nИтого: ${formatSum(totalNet)} сум`;
       modal.classList.add("open");
     };
 
@@ -562,29 +601,20 @@
       }
 
       const { lines, totalNet } = buildOrderDetails();
-      const message =
-        `🆕 НОВЫЙ ЗАКАЗ (веб-каталог)\n` +
-        `🏢 Фирма: ${company}\n` +
-        `📞 Телефон: ${phone}\n\n` +
-        `${lines.join("\n")}\n\n` +
-        `💰 Итого к расчёту: ${formatSum(totalNet)} сум`;
+      const header =
+        `🆕 ЗАКАЗ (веб-каталог)\n` +
+        `🏢 ${company}\n` +
+        `📞 ${phone}`;
+      const footer = `💰 Итого: ${formatSum(totalNet)} сум`;
+      const parts = splitIntoTelegramMessages(header, lines, footer);
 
       const sendBtn = document.getElementById("confirmSendBtn");
       sendBtn.disabled = true;
       sendBtn.textContent = "Отправка...";
 
       try {
-        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            chat_id: ADMIN_CHAT_ID,
-            text: message
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.description || "Ошибка Telegram API");
+        for (const part of parts) {
+          await sendTelegramText(part);
         }
 
         Object.keys(cart).forEach((k) => delete cart[k]);
@@ -593,10 +623,10 @@
         modal.classList.remove("open");
         renderGrid();
         updateSummary();
-        alert("✅ Заказ успешно отправлен!");
+        alert(parts.length > 1 ? `✅ Заказ отправлен (${parts.length} сообщениями)!` : "✅ Заказ успешно отправлен!");
 
-        if (TELEGRAM_USERNAME) {
-          window.open(`https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(message)}`, "_blank");
+        if (TELEGRAM_USERNAME && parts.length === 1) {
+          window.open(`https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(parts[0])}`, "_blank");
         }
       } catch (err) {
         alert("Не удалось отправить заказ: " + err.message);
