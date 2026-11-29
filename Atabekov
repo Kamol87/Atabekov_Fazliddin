@@ -517,7 +517,7 @@
 
 <script>
     // === НАСТРОЙКИ TELEGRAM БОТА ===
-    const BOT_TOKEN = '7380854176:AAGujEhS8lVwII40Ru19RWvHyyFLpywK8t8';
+    const BOT_TOKEN = '7380854176:AAGDsiqGD5Gr55oLDbO1BGFfkH7F8f0FGdE';
     const CHAT_ID = '411931166';
 
     // === КАТЕГОРИИ ===
