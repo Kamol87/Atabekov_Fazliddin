@@ -1,942 +1,308 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Каталог продукции — Атабеков & Афсона</title>
-    <style>
-        :root {
-            --primary: #b91c1c;
-            --primary-dark: #991b1b;
-            --bg: #f3f4f6;
-            --card-bg: #ffffff;
-            --text: #1f2937;
-            --text-muted: #6b7280;
-            --border: #e5e7eb;
-            --accent-green: #16a34a;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            padding-bottom: 90px;
-        }
-
-        /* Шапка */
-        header {
-            background: var(--primary);
-            color: white;
-            padding: 16px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .header-top h1 {
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .schedule-badge {
-            font-size: 11px;
-            background: rgba(255,255,255,0.2);
-            padding: 4px 8px;
-            border-radius: 12px;
-        }
-
-        /* Поиск */
-        .search-box {
-            width: 100%;
-            padding: 10px 14px;
-            border: none;
-            border-radius: 10px;
-            font-size: 15px;
-            outline: none;
-            background: white;
-            color: var(--text);
-        }
-
-        /* Категории */
-        .categories-wrap {
-            background: white;
-            padding: 10px 12px;
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 98px;
-            z-index: 90;
-            overflow-x: auto;
-            white-space: nowrap;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-        }
-        .categories-wrap::-webkit-scrollbar { display: none; }
-
-        .cat-btn {
-            display: inline-block;
-            padding: 7px 14px;
-            margin-right: 6px;
-            border-radius: 20px;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .cat-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        /* Сетка товаров */
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 12px;
-        }
-
-        .category-title {
-            font-size: 17px;
-            font-weight: 700;
-            margin: 16px 0 10px;
-            color: var(--text);
-            padding-left: 4px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-
-        @media (min-width: 640px) {
-            .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        }
-        @media (min-width: 900px) {
-            .grid { grid-template-columns: repeat(4, 1fr); }
-        }
-
-        /* Карточка товара */
-        .card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-            border: 1px solid var(--border);
-        }
-
-        .card-img-box {
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            background: #f9fafb;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-            border-bottom: 1px solid #f3f4f6;
-        }
-
-        .card-img-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .placeholder-icon {
-            font-size: 42px;
-            opacity: 0.6;
-        }
-
-        .weight-badge {
-            position: absolute;
-            bottom: 6px;
-            left: 6px;
-            background: rgba(0, 0, 0, 0.7);
-            color: #fff;
-            font-size: 11px;
-            padding: 2px 7px;
-            border-radius: 6px;
-            font-weight: 500;
-        }
-
-        .card-body {
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            flex-grow: 1;
-            justify-content: space-between;
-        }
-
-        .card-title {
-            font-size: 14px;
-            font-weight: 600;
-            line-height: 1.3;
-            margin-bottom: 6px;
-        }
-
-        .card-price {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 8px;
-        }
-
-        .card-price.no-price {
-            color: var(--text-muted);
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .price-sub {
-            display: block;
-            font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 400;
-        }
-
-        /* Кнопки количества */
-        .btn-add {
-            width: 100%;
-            padding: 8px;
-            background: var(--bg);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-
-        .btn-add:active {
-            background: #e5e7eb;
-        }
-
-        .qty-controls {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--primary);
-            color: white;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .qty-btn {
-            background: transparent;
-            border: none;
-            color: white;
-            font-size: 18px;
-            font-weight: 700;
-            width: 34px;
-            height: 33px;
-            cursor: pointer;
-        }
-
-        .qty-val {
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        /* Плавающая кнопка корзины */
-        .cart-bar {
-            position: fixed;
-            bottom: 14px;
-            left: 14px;
-            right: 14px;
-            max-width: 600px;
-            margin: 0 auto;
-            background: var(--accent-green);
-            color: white;
-            padding: 14px 18px;
-            border-radius: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.35);
-            cursor: pointer;
-            z-index: 200;
-            transition: transform 0.2s;
-        }
-
-        .cart-bar.hidden {
-            transform: translateY(150%);
-        }
-
-        .cart-bar-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            font-size: 15px;
-        }
-
-        .cart-count {
-            background: rgba(0,0,0,0.2);
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 13px;
-        }
-
-        .cart-total {
-            font-weight: 700;
-            font-size: 16px;
-        }
-
-        /* Модальное окно корзины */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 300;
-            display: none;
-            align-items: flex-end;
-            justify-content: center;
-        }
-
-        .modal-overlay.open {
-            display: flex;
-        }
-
-        .modal {
-            background: white;
-            width: 100%;
-            max-width: 600px;
-            max-height: 90vh;
-            border-radius: 20px 20px 0 0;
-            padding: 20px;
-            overflow-y: auto;
-            animation: slideUp 0.25s ease-out;
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-        }
-
-        .modal-header h2 { font-size: 18px; }
-
-        .close-btn {
-            background: var(--bg);
-            border: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            font-size: 18px;
-            cursor: pointer;
-        }
-
-        .cart-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
-            border-bottom: 1px solid #f3f4f6;
-            gap: 10px;
-        }
-
-        .cart-item-info { flex-grow: 1; }
-        .cart-item-name { font-size: 14px; font-weight: 600; }
-        .cart-item-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
-        .cart-item-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .mini-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .form-group {
-            margin-top: 14px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 11px 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 15px;
-            outline: none;
-        }
-
-        .form-input:focus {
-            border-color: var(--primary);
-        }
-
-        .order-summary {
-            background: #f9fafb;
-            padding: 12px;
-            border-radius: 10px;
-            margin-top: 14px;
-            font-size: 14px;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 700;
-            font-size: 16px;
-            margin-top: 6px;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 14px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            margin-top: 16px;
-            cursor: pointer;
-        }
-
-        .submit-btn:disabled {
-            background: #9ca3af;
-            cursor: not-allowed;
-        }
-
-        .note-text {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 8px;
-            text-align: center;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог заказов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 12px 12px 104px;
+      background: #121417;
+      color: #f3f5f7;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 4px 0 12px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: 1px solid #2b303a;
+      background: #1c2026;
+      color: #e5e9f0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .tab.active {
+      background: #2b82f6;
+      border-color: #2b82f6;
+      color: #fff;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .card {
+      background: #1b1f26;
+      border: 1px solid #2a303c;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .price {
+      font-size: 13px;
+      color: #60a5fa;
+      margin-bottom: 6px;
+    }
+    .no-return-note {
+      font-size: 11px;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #2b3240;
+      color: #fff;
+    }
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .qty {
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+    .return-btn {
+      margin-top: 6px;
+      width: 100%;
+      border: 1px solid #4b5563;
+      background: #242933;
+      color: #f3f4f6;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .return-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #171a21;
+      border-top: 1px solid #2c3340;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+    .summary {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .checkout-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #1b1f26;
+      border: 1px solid #2e3646;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #333b4d;
+      background: #12151b;
+      color: #fff;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-cancel {
+      flex: 1;
+      background: #2b3240;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-send {
+      flex: 2;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
+  <h1>Каталог заказов</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
 
-<header>
-    <div class="header-top">
-        <h1>🥩 Атабеков & Афсона</h1>
-        <span class="schedule-badge">Пн–Сб • Заказы 24/7</span>
+  <div class="bottom-bar">
+    <div class="summary">
+      <div>Позиций: <strong id="totalCount">0</strong></div>
+      <div>Итого: <strong id="totalSum">0</strong> сум</div>
     </div>
-    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Поиск по названию...">
-</header>
+    <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
+  </div>
 
-<div class="categories-wrap" id="categoriesContainer"></div>
-
-<div class="container" id="catalogContainer"></div>
-
-<!-- Плавающая панель корзины -->
-<div class="cart-bar hidden" id="cartBar" onclick="openCart()">
-    <div class="cart-bar-left">
-        <span>🛒 Корзина</span>
-        <span class="cart-count" id="cartCountBadge">0</span>
-    </div>
-    <div class="cart-total" id="cartTotalBadge">0 сум</div>
-</div>
-
-<!-- Модальное окно оформления заказа -->
-<div class="modal-overlay" id="cartModal">
+  <div class="modal-backdrop" id="checkoutModal">
     <div class="modal">
-        <div class="modal-header">
-            <h2>Ваш заказ</h2>
-            <button class="close-btn" onclick="closeCart()">✕</button>
-        </div>
-
-        <div id="cartItemsList"></div>
-
-        <div class="order-summary">
-            <div style="font-size: 12px; color: var(--text-muted);">
-                * Для весовых позиций указана ориентировочная сумма исходя из среднего веса батона/упаковки.
-            </div>
-            <div class="summary-row">
-                <span>Итого (ориентировочно):</span>
-                <span id="modalTotalSum">0 сум</span>
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label>Ваше имя / Магазин *</label>
-            <input type="text" id="custName" class="form-input" placeholder="Например: Камол / Магазин Барака">
-        </div>
-
-        <div class="form-group">
-            <label>Номер телефона *</label>
-            <input type="tel" id="custPhone" class="form-input" placeholder="+998 90 123 45 67">
-        </div>
-
-        <div class="form-group">
-            <label>Адрес доставки или комментарий</label>
-            <input type="text" id="custAddress" class="form-input" placeholder="Ориентир, адрес или примечание">
-        </div>
-
-        <button class="submit-btn" id="sendOrderBtn" onclick="submitOrder()">Отправить заказ</button>
-        <div class="note-text">Заказ мгновенно поступит менеджеру в Telegram</div>
+      <h2>Оформление заказа</h2>
+      <div class="field">
+        <label for="companyInput">Название фирмы / точки *</label>
+        <input type="text" id="companyInput" placeholder="Например: Маркет №3" />
+      </div>
+      <div class="field">
+        <label for="phoneInput">Номер телефона *</label>
+        <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
+      </div>
+      <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 150px; overflow-y: auto; white-space: pre-line; background: #12151b; padding: 8px; border-radius: 8px;"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeCheckoutBtn">Назад</button>
+        <button class="btn-send" id="confirmSendBtn">Отправить заказ</button>
+      </div>
     </div>
-</div>
+  </div>
 
-<script>
-    // === НАСТРОЙКИ TELEGRAM БОТА ===
-    const BOT_TOKEN = '7380854176:AAGDsiqGD5Gr55oLDbO1BGFfkH7F8f0FGdE';
-    const CHAT_ID = '411931166';
+  <script>
+    const BOT_TOKEN = "7380854176:AAGDsiqGD5Gr55oLDbO1BGFfkH7F8f0FGdE";
+    const ADMIN_CHAT_ID = "411931166";
+    const TELEGRAM_USERNAME = "";
 
-    // === КАТЕГОРИИ ===
-    const categories = [
-        'Все',
-        'Сосиски штучные',
-        'Сосиски килограммовые',
-        'Копченые штучные',
-        'Копченые кг',
-        'Докторские',
-        'Вареные кг',
-        'Сыры',
-        'Тушенка',
-        'Деликатесы'
-    ];
-
-    const categoryIcons = {
-        'Сосиски штучные': '🌭',
-        'Сосиски килограммовые': '🌭',
-        'Копченые штучные': '🥓',
-        'Копченые кг': '🥩',
-        'Докторские': '🍖',
-        'Вареные кг': '🍖',
-        'Сыры': '🧀',
-        'Тушенка': '🥫',
-        'Деликатесы': '🍗'
-    };
-
-    // === БАЗА ТОВАРОВ ===
-    // weight: вес в кг (null если цена указана за 1 штуку/упаковку)
-    // price: цена (за 1 кг если указан weight, либо за 1 шт если weight: null)
-    const products = [
-        // Сосиски штучные
-        { id: 1, cat: 'Сосиски штучные', name: 'Для Завтрака', weight: 0.45, price: 0, unitType: 'уп', img: 'img/1.jpg' },
-        { id: 2, cat: 'Сосиски штучные', name: 'Чикен', weight: null, price: 14200, unitType: 'шт', img: 'img/2.jpg' },
-        { id: 3, cat: 'Сосиски штучные', name: 'Канадский Атабеков', weight: null, price: 25100, unitType: 'шт', img: 'img/3.jpg' },
-        { id: 4, cat: 'Сосиски штучные', name: 'Американский', weight: null, price: 25900, unitType: 'шт', img: 'img/4.jpg' },
-        { id: 5, cat: 'Сосиски штучные', name: 'Пирамида', weight: 0.7, price: 0, unitType: 'уп', img: 'img/5.jpg' },
-        { id: 6, cat: 'Сосиски штучные', name: 'ТК с сыром', weight: 0.45, price: 0, unitType: 'уп', img: 'img/6.jpg' },
-        { id: 7, cat: 'Сосиски штучные', name: 'Канада с сыром', weight: 0.45, price: 0, unitType: 'уп', img: 'img/7.jpg' },
-        { id: 8, cat: 'Сосиски штучные', name: 'Молочный Атабеков', weight: 0.5, price: 0, unitType: 'уп', img: 'img/8.jpg' },
-        { id: 9, cat: 'Сосиски штучные', name: 'Бир зумда', weight: null, price: 29000, unitType: 'шт', img: 'img/9.jpg' },
-
-        // Сосиски килограммовые
-        { id: 10, cat: 'Сосиски килограммовые', name: 'Полосатый', weight: 1, price: 44900, unitType: 'кг', img: 'img/10.jpg' },
-        { id: 11, cat: 'Сосиски килограммовые', name: 'Тигр', weight: 1, price: 39300, unitType: 'кг', img: 'img/11.jpg' },
-        { id: 12, cat: 'Сосиски килограммовые', name: 'Куриный', weight: 1, price: 0, unitType: 'кг', img: 'img/12.jpg' },
-        { id: 13, cat: 'Сосиски килограммовые', name: 'Молочный Атабеков (кг)', weight: 1, price: 0, unitType: 'кг', img: 'img/13.jpg' },
-        { id: 14, cat: 'Сосиски килограммовые', name: 'Сардельки Афсона', weight: 1, price: 41300, unitType: 'кг', img: 'img/14.jpg' },
-        { id: 15, cat: 'Сосиски килограммовые', name: 'Сардельки Атабеков', weight: 1, price: 0, unitType: 'кг', img: 'img/15.jpg' },
-        { id: 16, cat: 'Сосиски килограммовые', name: 'Егерский', weight: 1, price: 0, unitType: 'кг', img: 'img/16.jpg' },
-        { id: 17, cat: 'Сосиски килограммовые', name: 'Снек', weight: 1, price: 0, unitType: 'кг', img: 'img/17.jpg' },
-        { id: 18, cat: 'Сосиски килограммовые', name: 'Охотничьи ТК', weight: 1, price: 0, unitType: 'кг', img: 'img/18.jpg' },
-        { id: 19, cat: 'Сосиски килограммовые', name: 'Охотничьи Афсона', weight: 1, price: 0, unitType: 'кг', img: 'img/19.jpg' },
-        { id: 20, cat: 'Сосиски килограммовые', name: 'Охотничьи Атабеков', weight: 0.7, price: 0, unitType: 'уп', img: 'img/20.jpg' },
-        { id: 21, cat: 'Сосиски килограммовые', name: 'Охотничьи Афсона (0.7)', weight: 0.7, price: 0, unitType: 'уп', img: 'img/21.jpg' },
-        { id: 22, cat: 'Сосиски килограммовые', name: 'Рикко Егерский', weight: 0.7, price: 0, unitType: 'уп', img: 'img/22.jpg' },
-
-        // Копченые штучные
-        { id: 23, cat: 'Копченые штучные', name: 'Манзур (0.5)', weight: 0.5, price: 14800, unitType: 'шт', isFixedPrice: true, img: 'img/23.jpg' },
-        { id: 24, cat: 'Копченые штучные', name: 'Манзур (0.6)', weight: 0.6, price: 19200, unitType: 'шт', isFixedPrice: true, img: 'img/24.jpg' },
-        { id: 25, cat: 'Копченые штучные', name: 'Баварский', weight: null, price: 17200, unitType: 'шт', img: 'img/25.jpg' },
-        { id: 26, cat: 'Копченые штучные', name: 'Австрийский', weight: null, price: 20200, unitType: 'шт', img: 'img/26.jpg' },
-        { id: 27, cat: 'Копченые штучные', name: 'Невская', weight: null, price: 23900, unitType: 'шт', img: 'img/27.jpg' },
-        { id: 28, cat: 'Копченые штучные', name: 'Афсона', weight: null, price: 25900, unitType: 'шт', img: 'img/28.jpg' },
-        { id: 29, cat: 'Копченые штучные', name: 'Милано', weight: null, price: 27300, unitType: 'шт', img: 'img/29.jpg' },
-        { id: 30, cat: 'Копченые штучные', name: 'Турист', weight: null, price: 28100, unitType: 'шт', img: 'img/30.jpg' },
-        { id: 31, cat: 'Копченые штучные', name: 'Аристократ', weight: 0.5, price: 98000, unitType: 'батон', img: 'img/31.jpg' },
-        { id: 32, cat: 'Копченые штучные', name: 'Лаззат Фаворит', weight: null, price: 0, unitType: 'шт', img: 'img/32.jpg' },
-        { id: 33, cat: 'Копченые штучные', name: 'Крак б/в', weight: 0.3, price: 44700, unitType: 'батон', img: 'img/33.jpg' },
-        { id: 34, cat: 'Копченые штучные', name: 'Банан', weight: 0.18, price: 36100, unitType: 'шт', img: 'img/34.jpg' },
-        { id: 35, cat: 'Копченые штучные', name: 'Крак ТК', weight: 0.2, price: 0, unitType: 'шт', img: 'img/35.jpg' },
-        { id: 36, cat: 'Копченые штучные', name: 'Городская', weight: null, price: 0, unitType: 'шт', img: 'img/36.jpg' },
-        { id: 37, cat: 'Копченые штучные', name: 'Асл Покиза', weight: null, price: 54000, unitType: 'шт', img: 'img/37.jpg' },
-
-        // Копченые кг
-        { id: 38, cat: 'Копченые кг', name: 'Пукон Атабеков', weight: 1.2, price: 97200, unitType: 'батон', img: 'img/38.jpg' },
-        { id: 39, cat: 'Копченые кг', name: 'Пукон Афсона', weight: 1.0, price: 47700, unitType: 'батон', img: 'img/39.jpg' },
-        { id: 40, cat: 'Копченые кг', name: 'Сервелат ТК', weight: 0.8, price: 48900, unitType: 'батон', img: 'img/40.jpg' },
-        { id: 41, cat: 'Копченые кг', name: 'Милано (кг)', weight: 0.8, price: 0, unitType: 'батон', img: 'img/41.jpg' },
-        { id: 42, cat: 'Копченые кг', name: 'Атабеков ПК 65', weight: 1.0, price: 90900, unitType: 'кг', img: 'img/42.jpg' },
-        { id: 43, cat: 'Копченые кг', name: 'Асл Сервелат', weight: 1.0, price: 103600, unitType: 'кг', img: 'img/43.jpg' },
-        { id: 44, cat: 'Копченые кг', name: 'Севимли', weight: 0.8, price: 67700, unitType: 'батон', img: 'img/44.jpg' },
-        { id: 45, cat: 'Копченые кг', name: 'Московская', weight: 1.0, price: 0, unitType: 'кг', img: 'img/45.jpg' },
-        { id: 46, cat: 'Копченые кг', name: 'Особая Ташкентская', weight: 1.0, price: 0, unitType: 'батон', img: 'img/46.jpg' },
-        { id: 47, cat: 'Копченые кг', name: 'Сервелат Афсона', weight: 0.8, price: 47800, unitType: 'батон', img: 'img/47.jpg' },
-        { id: 48, cat: 'Копченые кг', name: 'Сайёхат', weight: 1.3, price: 87700, unitType: 'батон', img: 'img/48.jpg' },
-        { id: 49, cat: 'Копченые кг', name: 'Говяжий', weight: 1.0, price: 67700, unitType: 'батон', img: 'img/49.jpg' },
-        { id: 50, cat: 'Копченые кг', name: 'Астория', weight: 0.8, price: 77400, unitType: 'батон', img: 'img/50.jpg' },
-        { id: 51, cat: 'Копченые кг', name: 'Салями Атабеков', weight: 0.8, price: 83800, unitType: 'батон', img: 'img/51.jpg' },
-        { id: 52, cat: 'Копченые кг', name: 'Афсона 65', weight: 1.0, price: 48600, unitType: 'кг', img: 'img/52.jpg' },
-        { id: 53, cat: 'Копченые кг', name: 'Султанская', weight: 1.0, price: 0, unitType: 'кг', img: 'img/53.jpg' },
-        { id: 54, cat: 'Копченые кг', name: 'Зернистый', weight: 1.0, price: 0, unitType: 'кг', img: 'img/54.jpg' },
-        { id: 55, cat: 'Копченые кг', name: 'Салями ТК', weight: 0.6, price: 54600, unitType: 'батон', img: 'img/55.jpg' },
-        { id: 56, cat: 'Копченые кг', name: 'Батон', weight: 1.0, price: 55900, unitType: 'кг', img: 'img/56.jpg' },
-        { id: 57, cat: 'Копченые кг', name: 'Ташкентский Сервелат', weight: 1.0, price: 0, unitType: 'кг', img: 'img/57.jpg' },
-
-        // Докторские
-        { id: 58, cat: 'Докторские', name: 'Экстра', weight: 0.9, price: 0, unitType: 'батон', img: 'img/58.jpg' },
-        { id: 59, cat: 'Докторские', name: 'Элитная', weight: 0.7, price: 0, unitType: 'батон', img: 'img/59.jpg' },
-        { id: 60, cat: 'Докторские', name: 'Особая Докторская', weight: 0.9, price: 73900, unitType: 'батон', img: 'img/60.jpg' },
-        { id: 61, cat: 'Докторские', name: 'ТК Докторская', weight: 0.9, price: 0, unitType: 'батон', img: 'img/61.jpg' },
-        { id: 62, cat: 'Докторские', name: 'Традиционный', weight: 0.9, price: 42200, unitType: 'батон', img: 'img/62.jpg' },
-        { id: 63, cat: 'Докторские', name: 'Роял', weight: 0.9, price: 41100, unitType: 'батон', img: 'img/63.jpg' },
-        { id: 64, cat: 'Докторские', name: 'Домик', weight: 0.9, price: 38700, unitType: 'батон', img: 'img/64.jpg' },
-        { id: 65, cat: 'Докторские', name: 'Афсона Повар', weight: 0.9, price: 35000, unitType: 'батон', img: 'img/65.jpg' },
-        { id: 66, cat: 'Докторские', name: 'Докторский Граф', weight: 0.9, price: 30400, unitType: 'батон', img: 'img/66.jpg' },
-        { id: 67, cat: 'Докторские', name: 'Б1', weight: 0.9, price: 24100, unitType: 'батон', img: 'img/67.jpg' },
-        { id: 68, cat: 'Докторские', name: 'Для салатов', weight: 0.7, price: 22200, unitType: 'батон', img: 'img/68.jpg' },
-
-        // Вареные кг
-        { id: 69, cat: 'Вареные кг', name: 'Шедевр', weight: 1.5, price: 42500, unitType: 'батон', img: 'img/69.jpg' },
-        { id: 70, cat: 'Вареные кг', name: 'Шедевр Атабеков (1 кг)', weight: 1.0, price: 73600, unitType: 'батон', img: 'img/70.jpg' },
-        { id: 71, cat: 'Вареные кг', name: 'Шедевр Атабеков (2.5 кг)', weight: 2.5, price: 73600, unitType: 'батон', img: 'img/71.jpg' },
-        { id: 72, cat: 'Вареные кг', name: 'Столичная', weight: 1.8, price: 38400, unitType: 'батон', img: 'img/72.jpg' },
-        { id: 73, cat: 'Вареные кг', name: 'Для Завтрака М', weight: 0.9, price: 39300, unitType: 'батон', img: 'img/73.jpg' },
-        { id: 74, cat: 'Вареные кг', name: 'Для Завтрака Афсона', weight: 0.9, price: 31300, unitType: 'батон', img: 'img/74.jpg' },
-        { id: 75, cat: 'Вареные кг', name: 'Для Завтрака Граф', weight: 0.9, price: 27200, unitType: 'батон', img: 'img/75.jpg' },
-
-        // Сыры
-        { id: 76, cat: 'Сыры', name: 'Сыр Караван', weight: 1.0, price: 48700, unitType: 'кг', img: 'img/76.jpg' },
-        { id: 77, cat: 'Сыры', name: 'Сыр Фирменный', weight: 1.0, price: 57000, unitType: 'кг', img: 'img/77.jpg' },
-        { id: 78, cat: 'Сыры', name: 'Сыр Холланд', weight: 0.2, price: 0, unitType: 'уп', img: 'img/78.jpg' },
-        { id: 79, cat: 'Сыры', name: 'Сыр Сливочный', weight: 1.0, price: 57000, unitType: 'кг', img: 'img/79.jpg' },
-        { id: 80, cat: 'Сыры', name: 'Сыр Моцарелла', weight: 0.4, price: 0, unitType: 'уп', img: 'img/80.jpg' },
-
-        // Тушенка
-        { id: 81, cat: 'Тушенка', name: 'Тушенка Атабеков 330 гр', weight: null, price: 51500, unitType: 'банка', img: 'img/81.jpg' },
-
-        // Деликатесы
-        { id: 82, cat: 'Деликатесы', name: 'Той Бараш', weight: 1.0, price: 387600, unitType: 'кг', img: 'img/82.jpg' },
-        { id: 83, cat: 'Деликатесы', name: 'Казы Атабеков', weight: 1.0, price: 387600, unitType: 'кг', img: 'img/83.jpg' },
-        { id: 84, cat: 'Деликатесы', name: 'Казы Афсона', weight: 0.5, price: 233400, unitType: 'батон', img: 'img/84.jpg' },
-        { id: 85, cat: 'Деликатесы', name: 'Тил Слиток', weight: 0.7, price: 167200, unitType: 'батон', img: 'img/85.jpg' },
-        { id: 86, cat: 'Деликатесы', name: 'Тил', weight: null, price: 16700, unitType: 'шт', img: 'img/86.jpg' },
-        { id: 87, cat: 'Деликатесы', name: 'Мясной рулет', weight: 0.5, price: 0, unitType: 'батон', img: 'img/87.jpg' },
-        { id: 88, cat: 'Деликатесы', name: 'Ветчина', weight: 0.8, price: 0, unitType: 'батон', img: 'img/88.jpg' },
-        { id: 89, cat: 'Деликатесы', name: 'Золотой рулет', weight: 0.8, price: 0, unitType: 'батон', img: 'img/89.jpg' },
-        { id: 90, cat: 'Деликатесы', name: 'Товук Зирали', weight: 0.6, price: 0, unitType: 'батон', img: 'img/90.jpg' },
-        { id: 91, cat: 'Деликатесы', name: 'Индейка слиток', weight: 0.3, price: 0, unitType: 'батон', img: 'img/91.jpg' },
-        { id: 92, cat: 'Деликатесы', name: 'Товук Казы', weight: 0.7, price: 0, unitType: 'батон', img: 'img/92.jpg' },
-        { id: 93, cat: 'Деликатесы', name: 'День Ночь', weight: 0.5, price: 0, unitType: 'батон', img: 'img/93.jpg' },
-        { id: 94, cat: 'Деликатесы', name: 'Индейка Слиток Атабеков', weight: 0.5, price: 0, unitType: 'батон', img: 'img/94.jpg' },
-        { id: 95, cat: 'Деликатесы', name: 'Филе индейки', weight: 0.8, price: 0, unitType: 'батон', img: 'img/95.jpg' }
-    ];
-
-    let activeCategory = 'Все';
-    let searchQuery = '';
-    let cart = {}; // { id: quantity }
-
-    // Расчет цены за 1 единицу заказа (1 батон / 1 упаковку / 1 кг)
-    function getItemUnitPrice(item) {
-        if (!item.price || item.price === 0) return 0;
-        if (item.isFixedPrice || !item.weight) return item.price;
-        return Math.round(item.price * item.weight);
-    }
-
-    function formatPrice(num) {
-        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + ' сум';
-    }
-
-    // Рендер кнопок категорий
-    function renderCategories() {
-        const wrap = document.getElementById('categoriesContainer');
-        wrap.innerHTML = categories.map(cat => `
-            <button class="cat-btn ${cat === activeCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">
-                ${cat}
-            </button>
-        `).join('');
-    }
-
-    function selectCategory(cat) {
-        activeCategory = cat;
-        renderCategories();
-        renderCatalog();
-    }
-
-    // Рендер каталога
-    function renderCatalog() {
-        const container = document.getElementById('catalogContainer');
-        const filtered = products.filter(p => {
-            const matchCat = activeCategory === 'Все' || p.cat === activeCategory;
-            const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
-            return matchCat && matchSearch;
-        });
-
-        if (filtered.length === 0) {
-            container.innerHTML = '<p style="text-align:center; padding: 40px; color: #6b7280;">Ничего не найдено</p>';
-            return;
-        }
-
-        // Группировка по категориям
-        const grouped = {};
-        filtered.forEach(p => {
-            if (!grouped[p.cat]) grouped[p.cat] = [];
-            grouped[p.cat].push(p);
-        });
-
-        let html = '';
-        for (const [catName, items] of Object.entries(grouped)) {
-            html += `<div class="category-title">${catName}</div><div class="grid">`;
-            items.forEach(item => {
-                const qty = cart[item.id] || 0;
-                const unitPrice = getItemUnitPrice(item);
-                const icon = categoryIcons[item.cat] || '📦';
-
-                let priceHtml = '';
-                if (item.price === 0) {
-                    priceHtml = `<div class="card-price no-price">Цену уточняйте</div>`;
-                } else if (item.weight && !item.isFixedPrice && item.weight !== 1) {
-                    priceHtml = `
-                        <div class="card-price">
-                            ~${formatPrice(unitPrice)} / ${item.unitType}
-                            <span class="price-sub">${formatPrice(item.price)} / кг</span>
-                        </div>`;
-                } else {
-                    priceHtml = `<div class="card-price">${formatPrice(item.price)} / ${item.unitType}</div>`;
-                }
-
-                const weightBadge = item.weight ? `<span class="weight-badge">~${item.weight} кг</span>` : '';
-
-                const controlsHtml = qty === 0
-                    ? `<button class="btn-add" onclick="changeQty(${item.id}, 1)">+ В корзину</button>`
-                    : `<div class="qty-controls">
-                        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
-                        <span class="qty-val">${qty} ${item.unitType}</span>
-                        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
-                       </div>`;
-
-                html += `
-                    <div class="card">
-                        <div class="card-img-box">
-                            <img src="${item.img}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                            <div class="placeholder-icon" style="display:none;">${icon}</div>
-                            ${weightBadge}
-                        </div>
-                        <div class="card-body">
-                            <div>
-                                <div class="card-title">${item.name}</div>
-                                ${priceHtml}
-                            </div>
-                            ${controlsHtml}
-                        </div>
-                    </div>
-                `;
-            });
-            html += `</div>`;
-        }
-        container.innerHTML = html;
-    }
-
-    // Изменение количества
-    function changeQty(id, delta) {
-        const current = cart[id] || 0;
-        const next = current + delta;
-        if (next <= 0) {
-            delete cart[id];
-        } else {
-            cart[id] = next;
-        }
-        renderCatalog();
-        updateCartBar();
-        if (document.getElementById('cartModal').classList.contains('open')) {
-            renderCartModal();
-        }
-    }
-
-    // Обновление нижней плашки корзины
-    function updateCartBar() {
-        const bar = document.getElementById('cartBar');
-        let totalItems = 0;
-        let totalSum = 0;
-
-        for (const [id, qty] of Object.entries(cart)) {
-            const item = products.find(p => p.id == id);
-            if (item) {
-                totalItems += qty;
-                totalSum += getItemUnitPrice(item) * qty;
-            }
-        }
-
-        if (totalItems === 0) {
-            bar.classList.add('hidden');
-        } else {
-            bar.classList.remove('hidden');
-            document.getElementById('cartCountBadge').innerText = totalItems + ' поз.';
-            document.getElementById('cartTotalBadge').innerText = formatPrice(totalSum);
-        }
-    }
-
-    function openCart() {
-        renderCartModal();
-        document.getElementById('cartModal').classList.add('open');
-    }
-
-    function closeCart() {
-        document.getElementById('cartModal').classList.remove('open');
-    }
-
-    function renderCartModal() {
-        const list = document.getElementById('cartItemsList');
-        const entries = Object.entries(cart);
-
-        if (entries.length === 0) {
-            closeCart();
-            return;
-        }
-
-        let totalSum = 0;
-        list.innerHTML = entries.map(([id, qty]) => {
-            const item = products.find(p => p.id == id);
-            const unitPrice = getItemUnitPrice(item);
-            const rowSum = unitPrice * qty;
-            totalSum += rowSum;
-
-            const subInfo = item.price === 0
-                ? 'Цена уточняется'
-                : `${qty} ${item.unitType} × ${formatPrice(unitPrice)} = ${formatPrice(rowSum)}`;
-
-            return `
-                <div class="cart-item">
-                    <div class="cart-item-info">
-                        <div class="cart-item-name">${item.name} ${item.weight ? `(~${item.weight} кг)` : ''}</div>
-                        <div class="cart-item-meta">${subInfo}</div>
-                    </div>
-                    <div class="cart-item-actions">
-                        <button class="mini-btn" onclick="changeQty(${item.id}, -1)">−</button>
-                        <span style="font-weight:600; min-width:20px; text-align:center;">${qty}</span>
-                        <button class="mini-btn" onclick="changeQty(${item.id}, 1)">+</button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        document.getElementById('modalTotalSum').innerText = formatPrice(totalSum);
-    }
-
-    // Отправка заказа в Telegram
-    async function submitOrder() {
-        const name = document.getElementById('custName').value.trim();
-        const phone = document.getElementById('custPhone').value.trim();
-        const address = document.getElementById('custAddress').value.trim();
-
-        if (!name || !phone) {
-            alert('Пожалуйста, укажите ваше имя и номер телефона.');
-            return;
-        }
-
-        const btn = document.getElementById('sendOrderBtn');
-        btn.disabled = true;
-        btn.innerText = 'Отправка...';
-
-        let totalSum = 0;
-        let itemsText = '';
-        let idx = 1;
-
-        for (const [id, qty] of Object.entries(cart)) {
-            const item = products.find(p => p.id == id);
-            const unitPrice = getItemUnitPrice(item);
-            const rowSum = unitPrice * qty;
-            totalSum += rowSum;
-
-            const weightNote = item.weight ? ` (~${item.weight} кг)` : '';
-            const priceNote = item.price === 0 ? 'цена уточняется' : `~${formatPrice(rowSum)}`;
-            itemsText += `${idx}. <b>${item.name}</b>${weightNote} — ${qty} ${item.unitType} (${priceNote})\n`;
-            idx++;
-        }
-
-        const message = `🆕 <b>НОВЫЙ ЗАКАЗ С КАТАЛОГА</b>\n\n` +
-            `👤 <b>Клиент:</b> ${escapeHtml(name)}\n` +
-            `📞 <b>Телефон:</b> ${escapeHtml(phone)}\n` +
-            (address ? `📍 <b>Адрес/Коммент:</b> ${escapeHtml(address)}\n` : '') +
-            `\n📦 <b>Состав заказа:</b>\n${itemsText}\n` +
-            `💰 <b>Итого (ориентировочно):</b> ${formatPrice(totalSum)}`;
-
-        try {
-            const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: CHAT_ID,
-                    text: message,
-                    parse_mode: 'HTML'
-                })
-            });
-
-            const data = await response.json();
-            if (data.ok) {
-                alert('✅ Заказ успешно отправлен! Мы скоро свяжемся с вами.');
-                cart = {};
-                updateCartBar();
-                renderCatalog();
-                closeCart();
-            } else {
-                alert('Ошибка отправки в Telegram: ' + (data.description || 'Проверьте настройки бота'));
-            }
-        } catch (err) {
-            alert('Ошибка сети при отправке заказа. Проверьте интернет.');
-        } finally {
-            btn.disabled = false;
-            btn.innerText = 'Отправить заказ';
-        }
-    }
-
-    function escapeHtml(text) {
-        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    // Поиск в реальном времени
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        renderCatalog();
-    });
-
-    // Инициализация
-    renderCategories();
-    renderCatalog();
-</script>
-
-</body>
-</html>
+    const CATALOG = {
+      "Сосиски кг": [
+        { id: "skg_2", name: "Куринные (за кг)", price: 37600, returnable: true },
+        { id: "skg_3", name: "Тигр (за кг)", price: 39300, returnable: true },
+        { id: "skg_4", name: "Сарделька (за кг)", price: 42500, returnable: true },
+        { id: "skg_5", name: "Молочные ТК (за кг)", price: 43200, returnable: true },
+        { id: "skg_6", name: "Полосатый (за кг)", price: 44900, returnable: true },
+        { id: "skg_7", name: "Охотничьи ГАЗ Афсона (за кг, выход 0.7)", price: 38920, returnable: true },
+        { id: "skg_8", name: "Охотничьи Афсона в/у (за кг)", price: 55600, returnable: true },
+        { id: "skg_9", name: "Молочные Атабеков (за кг)", price: 71700, returnable: true }
+      ],
+      "Сосиски": [
+        { id: "sos_1", name: "Хот-Дог Кэнадискый", price: 11300, returnable: true },
+        { id: "sos_2", name: "Охотничьи Афсона (выход 200 г)", price: 11340, returnable: true },
+        { id: "sos_3", name: "Чиккен", price: 14200, returnable: true },
+        { id: "sos_4", name: "Атабеков Canada", price: 25100, returnable: true },
+        { id: "sos_5", name: "Hot Dog America", price: 25900, returnable: true },
+        { id: "sos_6", name: "Сыром Атабеков", price: 27800, returnable: true },
+        { id: "sos_7", name: "Бир Зумда", price: 29400, returnable: true },
+        { id: "sos_8", name: "С Сыром", price: 30640, returnable: true },
+        { id: "sos_9", name: "Для завтрака (за кг, выход 450 г)", price: 14625, returnable: true },
+        { id: "sos_10", name: "Пиканто", price: 35300, returnable: true },
+        { id: "sos_11", name: "Молочные Атабеков 0.5 кг", price: 35850, returnable: true },
+        { id: "sos_12", name: "Сарделька Рикко (выход 0.6)", price: 45720, returnable: true },
+        { id: "sos_13", name: "Сарделька 1.1 кг", price: 46750, returnable: true },
+        { id: "sos_14", name: "Венские Пирамида (за кг, выход 0.7)", price: 32970, returnable: true },
+        { id: "sos_15", name: "Молочные Атабеков (выход 0.7)", price: 50190, returnable: true },
+        { id: "sos_16", name: "Егерские Атабеков", price: 53340, returnable: true },
+        { id: "sos_17", name: "Егерские Газ (выход 0.7)", price: 53340, returnable: true },
+        { id: "sos_18", name: "Рикко", price: 55020, returnable: true }
+      ],
+      "Копчёные": [
+        { id: "kop_1", name: "Лаззат Б1", price: 11800, returnable: true },
+        { id: "kop_2", name: "Краковская Афсона", price: 14190, returnable: true },
+        { id: "kop_3", name: "Манзур Б1 0.5 кг", price: 14800, returnable: false },
+        { id: "kop_4", name: "Манзур Б1 0.6 кг", price: 19200, returnable: false },
+        { id: "kop_5", name: "Австрийский", price: 22200, returnable: true },
+        { id: "kop_6", name: "Невская Афсона", price: 23900, returnable: true },
+        { id: "kop_7", name: "Милано", price: 27300, returnable: true },
+        { id: "kop_8", name: "Турист", price: 28150, returnable: true },
+        { id: "kop_9", name: "Крак Банан (за кг 36100, выход 180 г, шт.)", price: 6498, returnable: true },
+        { id: "kop_10", name: "Атабеков Favorit", price: 38800, returnable: true },
+        { id: "kop_11", name: "Атабеков А.А", price: 54000, returnable: true },
+        { id: "kop_12", name: "Крак ТК Говяжий (за кг 67300, выход 200 г, шт.)", price: 13460, returnable: true },
+        { id: "kop_13", name: "Атабеков Аристократ", price: 88850, returnable: true },
+        { id: "kop_14", name: "Афсона копченный штучный", price: 25900, returnable: true }
+      ],
+      "Килограммовые": [
+        { id: "kg_1", name: "Городская Афсона (за кг, выход 0.8)", price: 29200, returnable: true },
+        { id: "kg_2", name: "Милано 55", price: 37840, returnable: true },
+        { id: "kg_3", name: "Сервелат ТК (выход 0.8)", price: 39840, returnable: true },
+        { id: "kg_4", name: "Сервалат Афсона", price: 47500, returnable: true },
+        { id: "kg_5", name: "Пукон", price: 47700, returnable: true },
+        { id: "kg_6", name: "Афсона 65", price: 48600, returnabl
