@@ -272,6 +272,15 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+    .err-box {
+      grid-column: 1 / -1;
+      background: #2a181c;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -287,7 +296,6 @@
     <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
   </div>
 
-  <!-- Окно уточнения выхода и количества -->
   <div class="modal-backdrop" id="punchModal">
     <div class="modal">
       <h2 id="punchTitle">Уточнить позицию</h2>
@@ -307,7 +315,6 @@
     </div>
   </div>
 
-  <!-- Окно оформления заказа -->
   <div class="modal-backdrop" id="checkoutModal">
     <div class="modal">
       <h2>Оформление заказа</h2>
@@ -334,159 +341,155 @@
     const MAX_TG_LEN = 3800;
     const IMG_BASE_PATH = "images/";
 
-    // pricingMode:
-    // "byWeight" — в price указана цена за 1 кг, в unitWeightKg — выход 1 шт./батона/пачки в кг.
-    //              1 шт. стоит: Math.round(price * unitWeightKg).
-    // "fixed"    — в price уже указана цена за 1 шт./пачку (unitWeightKg — справочный вес).
     const CATALOG = {
       "Сосиска кг": [
-        { id: "skg_1", img: "", name: "Сосиски \"Полосатые\" (ТК)", price: 43900, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
+        { id: "skg_1", img: "", name: "Сосиски Полосатые (ТК)", price: 43900, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
         { id: "skg_2", img: "", name: "Егерские Газ Атабеков", price: 76500, unitWeightKg: 0.7, pricingMode: "byWeight", returnable: true },
-        { id: "skg_3", img: "", name: "Сосиски \"ТИГР\" (Афсона)", price: 38300, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
-        { id: "skg_4", img: "", name: "\"Молочные Атабеков\" Газ", price: 71900, unitWeightKg: 0.7, pricingMode: "byWeight", returnable: true },
+        { id: "skg_3", img: "", name: "Сосиски ТИГР (Афсона)", price: 38300, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
+        { id: "skg_4", img: "", name: "Молочные Атабеков Газ", price: 71900, unitWeightKg: 0.7, pricingMode: "byWeight", returnable: true },
         { id: "skg_5", img: "", name: "Сосиски Роял (Афсона)", price: 26700, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
-        { id: "skg_6", img: "", name: "\"Молочные Атабеков\" в/у", price: 71900, unitWeightKg: 0.5, pricingMode: "byWeight", returnable: true },
+        { id: "skg_6", img: "", name: "Молочные Атабеков в/у", price: 71900, unitWeightKg: 0.5, pricingMode: "byWeight", returnable: true },
         { id: "skg_7", img: "", name: "Сосиска Сарделька (Афсона)", price: 41500, unitWeightKg: 1.1, pricingMode: "byWeight", returnable: true },
-        { id: "skg_8", img: "", name: "\"Молочные Атабеков\"", price: 71900, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
-        { id: "skg_9", img: "", name: "Сосиски \"Куринные\" (Афсона)", price: 35600, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
-        { id: "skg_10", img: "", name: "Сосиски \"Егерские\" ТК", price: 68800, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
+        { id: "skg_8", img: "", name: "Молочные Атабеков", price: 71900, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
+        { id: "skg_9", img: "", name: "Сосиски Куринные (Афсона)", price: 35600, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
+        { id: "skg_10", img: "", name: "Сосиски Егерские ТК", price: 68800, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
         { id: "skg_11", img: "", name: "Сосиски Рикко Узун (Атабеков)", price: 78900, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
-        { id: "skg_12", img: "", name: "\"ТК\" \"Canada сир\"", price: 40600, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
+        { id: "skg_12", img: "", name: "ТК Canada сир", price: 40600, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
         { id: "skg_13", img: "", name: "Сарделка рикко Атабеков", price: 78900, unitWeightKg: 0.6, pricingMode: "byWeight", returnable: true },
-        { id: "skg_14", img: "", name: "Сосиска \"Молочные ТК\"", price: 42200, unitWeightKg: 1, pricingMode: "byWeight", returnable: true }
+        { id: "skg_14", img: "", name: "Сосиска Молочные ТК", price: 42200, unitWeightKg: 1, pricingMode: "byWeight", returnable: true }
       ],
       "Сосиска шт": [
-        { id: "sos_1", img: "", name: "Сосиски \"С Сыром\" (ТК, пачка 450 г)", price: 76900, unitWeightKg: 0.45, pricingMode: "byWeight", returnable: true },
+        { id: "sos_1", img: "", name: "Сосиски С Сыром (ТК, пачка 450 г)", price: 76900, unitWeightKg: 0.45, pricingMode: "byWeight", returnable: true },
         { id: "sos_2", img: "", name: "Охотничьи Афсона", price: 55500, unitWeightKg: 0.2, pricingMode: "fixed", returnable: true },
-        { id: "sos_3", img: "", name: "\"Бир Зумда\" American Big Hot Dog (ТК)", price: 29300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "sos_3", img: "", name: "Бир Зумда American Big Hot Dog (ТК)", price: 29300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "sos_4", img: "", name: "Сосиски HOT DOG SAS AMERICA (Афсона)", price: 25000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "sos_5", img: "", name: "\"Венские пирамида\" в/к (ТК)", price: 47100, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
-        { id: "sos_6", img: "", name: "Сосиски \"Чиккен\" (Афсона, 12 шт)", price: 13600, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "sos_7", img: "", name: "\"Атабеков\" \"Canada\"", price: 25600, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "sos_8", img: "", name: "\"Охотничьи\" в/у Атабеков", price: 94600, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
-        { id: "sos_9", img: "", name: "Сосиски \"Охотничьи\" Афсона в/у", price: 55500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "sos_10", img: "", name: "Сосиски Атабеков \"Пиканто\"", price: 35900, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "sos_11", img: "", name: "Сосиски Атабеков \"Сыром\" (Amerikano, 450г)", price: 28200, unitWeightKg: 0.45, pricingMode: "fixed", returnable: true },
-        { id: "sos_12", img: "", name: "Сосиски \"Для завтрака\" в/у (Афсона)", price: 31500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "sos_13", img: "", name: "\"Охотничьи\" в/к (ТК)", price: 75400, unitWeightKg: 0.15, pricingMode: "fixed", returnable: true }
+        { id: "sos_5", img: "", name: "Венские пирамида в/к (ТК)", price: 47100, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
+        { id: "sos_6", img: "", name: "Сосиски Чиккен (Афсона, 12 шт)", price: 13600, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "sos_7", img: "", name: "Атабеков Canada", price: 25600, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "sos_8", img: "", name: "Охотничьи в/у Атабеков", price: 94600, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
+        { id: "sos_9", img: "", name: "Сосиски Охотничьи Афсона в/у", price: 55500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "sos_10", img: "", name: "Сосиски Атабеков Пиканто", price: 35900, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "sos_11", img: "", name: "Сосиски Атабеков Сыром (Amerikano, 450г)", price: 28200, unitWeightKg: 0.45, pricingMode: "fixed", returnable: true },
+        { id: "sos_12", img: "", name: "Сосиски Для завтрака в/у (Афсона)", price: 31500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "sos_13", img: "", name: "Охотничьи в/к (ТК)", price: 75400, unitWeightKg: 0.15, pricingMode: "fixed", returnable: true }
       ],
       "Копчёный шт": [
-        { id: "kop_1", img: "", name: "\"Милано\" 55", price: 46300, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
-        { id: "kop_2", img: "", name: "\"Милано\" в/к", price: 25300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_1", img: "", name: "Милано 55", price: 46300, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
+        { id: "kop_2", img: "", name: "Милано в/к", price: 25300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_3", img: "", name: "Сервелат Афсона", price: 45400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_4", img: "", name: "Атабеков ПК 55", price: 95200, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_5", img: "", name: "Колб. коп. \"Краковская Афсона ярим в/у\"", price: 46300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_5", img: "", name: "Колб. коп. Краковская Афсона ярим в/у", price: 46300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_6", img: "", name: "Краковская Атабеков (Золотая коллекция)", price: 79300, unitWeightKg: 0.3, pricingMode: "fixed", returnable: true },
         { id: "kop_7", img: "", name: "Краковская Афсона", price: 45300, unitWeightKg: 0.3, pricingMode: "fixed", returnable: true },
-        { id: "kop_8", img: "", name: "\"Атабеков\" Аристократ", price: 179800, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "kop_9", img: "", name: "\"Московский Атабеков\"", price: 84200, unitWeightKg: 0.6, pricingMode: "fixed", returnable: true },
+        { id: "kop_8", img: "", name: "Атабеков Аристократ", price: 179800, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "kop_9", img: "", name: "Московский Атабеков", price: 84200, unitWeightKg: 0.6, pricingMode: "fixed", returnable: true },
         { id: "kop_10", img: "", name: "Краковская Говяжья (ТК)", price: 67200, unitWeightKg: 0.2, pricingMode: "fixed", returnable: true },
-        { id: "kop_11", img: "", name: "Колб. коп. \"Австрийский\" вак (Афсона)", price: 20100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_12", img: "", name: "\"Невская\" (Афсона)", price: 23000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_11", img: "", name: "Колб. коп. Австрийский вак (Афсона)", price: 20100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_12", img: "", name: "Невская (Афсона)", price: 23000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_13", img: "", name: "Сетка говяжий (Афсона)", price: 69200, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_14", img: "", name: "Батон Афсона (Сервелат)", price: 53900, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_15", img: "", name: "Лаззат Б1 (Атабеков)", price: 29500, unitWeightKg: 0.4, pricingMode: "fixed", returnable: true },
-        { id: "kop_16", img: "", name: "Колб. коп. \"Краковская Афсона в/у\"", price: 46800, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_17", img: "", name: "\"Турист\" в/к (ТК)", price: 55300, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "kop_18", img: "", name: "Колб. коп. \"Тошкентим\" ТК (Атабеков)", price: 50100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_19", img: "", name: "Атабеков \"Favorit\"", price: 38400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_20", img: "", name: "Колб. коп. \"Манзур\" Б1", price: 19500, unitWeightKg: 0.6, pricingMode: "fixed", returnable: false },
+        { id: "kop_16", img: "", name: "Колб. коп. Краковская Афсона в/у", price: 46800, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_17", img: "", name: "Турист в/к (ТК)", price: 55300, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "kop_18", img: "", name: "Колб. коп. Тошкентим ТК (Атабеков)", price: 50100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_19", img: "", name: "Атабеков Favorit", price: 38400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_20", img: "", name: "Колб. коп. Манзур Б1", price: 19500, unitWeightKg: 0.6, pricingMode: "fixed", returnable: false },
         { id: "kop_21", img: "", name: "Краковская Б1", price: 33000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_22", img: "", name: "Баварский когоз вакуум (Афсона)", price: 18400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_23", img: "", name: "Колб. коп. \"Манзур\" Б1", price: 15000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: false },
+        { id: "kop_23", img: "", name: "Колб. коп. Манзур Б1", price: 15000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: false },
         { id: "kop_24", img: "", name: "Севимли ТК", price: 66700, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
-        { id: "kop_25", img: "", name: "Колб. коп \"Сервелат восточный 55\" ТК", price: 52200, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_26", img: "", name: "\"Астория Атабеков\"", price: 77700, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
-        { id: "kop_27", img: "", name: "Колб. коп. \"Краковская АФСОНА\" БАНАН", price: 37300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_25", img: "", name: "Колб. коп Сервелат восточный 55 ТК", price: 52200, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_26", img: "", name: "Астория Атабеков", price: 77700, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
+        { id: "kop_27", img: "", name: "Колб. коп. Краковская АФСОНА БАНАН", price: 37300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_28", img: "", name: "Атабеков ПК 65", price: 95200, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_29", img: "", name: "Колб. коп. \"Сервелат ТК\"", price: 48800, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
-        { id: "kop_30", img: "", name: "Сайохат \"Атабеков\"", price: 88200, unitWeightKg: 1.5, pricingMode: "fixed", returnable: true },
+        { id: "kop_29", img: "", name: "Колб. коп. Сервелат ТК", price: 48800, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
+        { id: "kop_30", img: "", name: "Сайохат Атабеков", price: 88200, unitWeightKg: 1.5, pricingMode: "fixed", returnable: true },
         { id: "kop_31", img: "", name: "Столичная Ассорти", price: 38100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_32", img: "", name: "\"Коко\" Афсона", price: 24000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_33", img: "", name: "Колб. коп. \"Говяжая\" ТК 65", price: 66700, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_34", img: "", name: "Колб. коп. \"Боварский\" Афсона", price: 17400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_32", img: "", name: "Коко Афсона", price: 24000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_33", img: "", name: "Колб. коп. Говяжая ТК 65", price: 66700, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "kop_34", img: "", name: "Колб. коп. Боварский Афсона", price: 17400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "kop_35", img: "", name: "АФСОНА 65 / Afsona 65", price: 47600, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "kop_36", img: "", name: "\"Салями Атабеков\"", price: 84200, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
-        { id: "kop_37", img: "", name: "\"Севимли\" (ТК)", price: 66700, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
+        { id: "kop_36", img: "", name: "Салями Атабеков", price: 84200, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
+        { id: "kop_37", img: "", name: "Севимли (ТК)", price: 66700, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
         { id: "kop_38", img: "", name: "Атабеков 60", price: 84200, unitWeightKg: 1.2, pricingMode: "fixed", returnable: true },
         { id: "kop_39", img: "", name: "Алпинский Сервелат", price: 78500, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
         { id: "kop_40", img: "", name: "Salyami 65 Afsona", price: 53400, unitWeightKg: 1, pricingMode: "fixed", returnable: true }
       ],
       "Копчёный кг": [
-        { id: "kg_1", img: "", name: "\"Пукон\" Атабеков в/к (Чоризо)", price: 97700, unitWeightKg: 1.4, pricingMode: "byWeight", returnable: true },
-        { id: "kg_2", img: "", name: "Колб. коп. \"Пукон\" в/к", price: 47800, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
+        { id: "kg_1", img: "", name: "Пукон Атабеков в/к (Чоризо)", price: 97700, unitWeightKg: 1.4, pricingMode: "byWeight", returnable: true },
+        { id: "kg_2", img: "", name: "Колб. коп. Пукон в/к", price: 47800, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
         { id: "kg_3", img: "", name: "Pukon oblojka (Афсона)", price: 47800, unitWeightKg: 1.2, pricingMode: "byWeight", returnable: true },
         { id: "kg_4", img: "", name: "Покон майда", price: 46700, unitWeightKg: 1, pricingMode: "byWeight", returnable: true }
       ],
       "Докторский": [
-        { id: "dok_1", img: "", name: "Колбаса \"Шедевр\" М", price: 40500, unitWeightKg: 1.5, pricingMode: "fixed", returnable: true },
-        { id: "dok_2", img: "", name: "\"Атабеков Экстра\" 0.5", price: 82400, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "dok_3", img: "", name: "\"Атабеков Экстра\" 0.9", price: 82400, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
-        { id: "dok_4", img: "", name: "\"Ветчина Атабеков\"", price: 92900, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
+        { id: "dok_1", img: "", name: "Колбаса Шедевр М", price: 40500, unitWeightKg: 1.5, pricingMode: "fixed", returnable: true },
+        { id: "dok_2", img: "", name: "Атабеков Экстра 0.5", price: 82400, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "dok_3", img: "", name: "Атабеков Экстра 0.9", price: 82400, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
+        { id: "dok_4", img: "", name: "Ветчина Атабеков", price: 92900, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
         { id: "dok_5", img: "", name: "Докторская по традиции (Афсона)", price: 41200, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "dok_6", img: "", name: "Колбаса \"Шедевр\" (Олмос, Афсона)", price: 30100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "dok_6", img: "", name: "Колбаса Шедевр (Олмос, Афсона)", price: 30100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "dok_7", img: "", name: "Колбаса Докторская Домик (Афсона)", price: 39900, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "dok_8", img: "", name: "Колбаса \"Доктор Повор\" Афсона 0.5", price: 33000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "dok_8", img: "", name: "Колбаса Доктор Повор Афсона 0.5", price: 33000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
         { id: "dok_9", img: "", name: "Доктор Роял (Афсона)", price: 39400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "dok_10", img: "", name: "Колбаса \"Докторская Повар Афсона\"", price: 33000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "dok_11", img: "", name: "\"Докторская\" Роял (Афсона, 0.9 кг)", price: 41300, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
-        { id: "dok_12", img: "", name: "Колбаса \"Шедевр\" Атабеков (2.5 кг)", price: 73500, unitWeightKg: 2.5, pricingMode: "fixed", returnable: true },
+        { id: "dok_10", img: "", name: "Колбаса Докторская Повар Афсона", price: 33000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "dok_11", img: "", name: "Докторская Роял (Афсона, 0.9 кг)", price: 41300, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
+        { id: "dok_12", img: "", name: "Колбаса Шедевр Атабеков (2.5 кг)", price: 73500, unitWeightKg: 2.5, pricingMode: "fixed", returnable: true },
         { id: "dok_13", img: "", name: "Доктор Б1 кичкина", price: 24000, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
-        { id: "dok_14", img: "", name: "Колбаса \"Шедевр\" Атабеков (1 кг)", price: 73500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "dok_15", img: "", name: "\"Докторская жёлтый ТК\"", price: 40000, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
-        { id: "dok_16", img: "", name: "\"Докторская Граф\"", price: 29400, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
-        { id: "dok_17", img: "", name: "Колбаса \"Шедевр\" ТК", price: 42300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "dok_14", img: "", name: "Колбаса Шедевр Атабеков (1 кг)", price: 73500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "dok_15", img: "", name: "Докторская жёлтый ТК", price: 40000, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
+        { id: "dok_16", img: "", name: "Докторская Граф", price: 29400, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
+        { id: "dok_17", img: "", name: "Колбаса Шедевр ТК", price: 42300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "dok_18", img: "", name: "Элитная Атабеков", price: 77100, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
-        { id: "dok_19", img: "", name: "\"Особая Докторская Атабеков\" (0.9 кг)", price: 74200, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
-        { id: "dok_20", img: "", name: "\"Особая Докторская Атабеков\" (0.5 кг)", price: 74200, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true }
+        { id: "dok_19", img: "", name: "Особая Докторская Атабеков (0.9 кг)", price: 74200, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
+        { id: "dok_20", img: "", name: "Особая Докторская Атабеков (0.5 кг)", price: 74200, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true }
       ],
       "Для завтрака": [
-        { id: "zav_1", img: "", name: "Колбаса \"Для завтрака Т\" (Афсона)", price: 38000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "zav_2", img: "", name: "Колбаса \"Для Завтрака\" МЕГА (Афсона)", price: 30100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "zav_3", img: "", name: "\"Для завтрака М\" (0.9 кг)", price: 38100, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
-        { id: "zav_4", img: "", name: "Колбаса \"Для Завтрака\" Граф (0.5 кг)", price: 25200, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "zav_5", img: "", name: "\"Для завтрака М 0.5\"", price: 38100, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "zav_6", img: "", name: "Колбаса \"Для Завтрака\" Граф (0.9 кг)", price: 25200, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
+        { id: "zav_1", img: "", name: "Колбаса Для завтрака Т (Афсона)", price: 38000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "zav_2", img: "", name: "Колбаса Для Завтрака МЕГА (Афсона)", price: 30100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "zav_3", img: "", name: "Для завтрака М (0.9 кг)", price: 38100, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
+        { id: "zav_4", img: "", name: "Колбаса Для Завтрака Граф (0.5 кг)", price: 25200, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "zav_5", img: "", name: "Для завтрака М 0.5", price: 38100, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "zav_6", img: "", name: "Колбаса Для Завтрака Граф (0.9 кг)", price: 25200, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
         { id: "zav_7", img: "", name: "Завтрак клетка (Royal Food)", price: 30100, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true },
         { id: "zav_8", img: "", name: "Для завтрак афсона мега тико", price: 30100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "zav_9", img: "", name: "Для салатов Б1", price: 22600, unitWeightKg: 0.75, pricingMode: "fixed", returnable: true },
-        { id: "zav_10", img: "", name: "\"Для завтрака\" ХК 0.9", price: 62300, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true }
+        { id: "zav_10", img: "", name: "Для завтрака ХК 0.9", price: 62300, unitWeightKg: 0.9, pricingMode: "fixed", returnable: true }
       ],
       "Сыр и тушёнка": [
         { id: "syr_1", img: "", name: "Тушёнка Атабеков", price: 51300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "syr_2", img: "", name: "Сыр \"ВОСТОЧНЫЙ\" (Восточный мир, ТК)", price: 44500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "syr_3", img: "", name: "Сыр \"ХОЛЛАНД\" (ТК)", price: 44500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "syr_4", img: "", name: "Сыр \"ФИРМЕННЫЙ\" (ТК)", price: 52500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "syr_5", img: "", name: "Сыр \"КАРАВАН\" (ТК)", price: 46800, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "syr_6", img: "", name: "Сыр \"КАРАВАН\" вак (ТК)", price: 46800, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "syr_7", img: "", name: "Сыр \"СЛИВИЧНЫ\" (Osiyo)", price: 57000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "syr_2", img: "", name: "Сыр ВОСТОЧНЫЙ (Восточный мир, ТК)", price: 44500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "syr_3", img: "", name: "Сыр ХОЛЛАНД (ТК)", price: 44500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "syr_4", img: "", name: "Сыр ФИРМЕННЫЙ (ТК)", price: 52500, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "syr_5", img: "", name: "Сыр КАРАВАН (ТК)", price: 46800, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "syr_6", img: "", name: "Сыр КАРАВАН вак (ТК)", price: 46800, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "syr_7", img: "", name: "Сыр СЛИВИЧНЫ (Osiyo)", price: 57000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "syr_8", img: "", name: "Тушёнка чемпион (говядина, ТК)", price: 48500, unitWeightKg: 1, pricingMode: "fixed", returnable: true }
       ],
       "Деликатесы и наборы": [
-        { id: "del_1", img: "", name: "\"Индейка\" Атабеков (0.5 кг)", price: 83100, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "del_2", img: "", name: "Асл Покиза \"Кази\" (Атабеков)", price: 357000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "del_3", img: "", name: "Асл Покиза \"Мол Рулет\" (Атабеков)", price: 303900, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "del_4", img: "", name: "\"Филе по Киевский\" вак", price: 70700, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
-        { id: "del_5", img: "", name: "\"Рулет Месной\" (Афсона)", price: 66000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "del_1", img: "", name: "Индейка Атабеков (0.5 кг)", price: 83100, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "del_2", img: "", name: "Асл Покиза Кази (Атабеков)", price: 357000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "del_3", img: "", name: "Асл Покиза Мол Рулет (Атабеков)", price: 303900, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "del_4", img: "", name: "Филе по Киевский вак", price: 70700, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
+        { id: "del_5", img: "", name: "Рулет Месной (Афсона)", price: 66000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
         { id: "del_6", img: "", name: "Рулет квадрат (Афсона, 0.5 кг)", price: 52000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "del_7", img: "", name: "\"Индейка слиток\" Afsona (0.3 кг)", price: 52000, unitWeightKg: 0.3, pricingMode: "fixed", returnable: true },
+        { id: "del_7", img: "", name: "Индейка слиток Afsona (0.3 кг)", price: 52000, unitWeightKg: 0.3, pricingMode: "fixed", returnable: true },
         { id: "del_8", img: "", name: "Til v/k Тил в/к дел (Язык)", price: 152600, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "del_9", img: "", name: "\"Индейка\" Атабеков (1 кг)", price: 83100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "del_9", img: "", name: "Индейка Атабеков (1 кг)", price: 83100, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "del_10", img: "", name: "Рулет квадрат Uzun (Афсона, 1 кг)", price: 52000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "del_11", img: "", name: "\"Мясной слитка\" Uzun (Афсона)", price: 52000, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
-        { id: "del_12", img: "", name: "Асл Покиза \"Тил рулет\" (Атабеков)", price: 183900, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "del_13", img: "", name: "Асл Покиза \"Тил слитка\" (Атабеков)", price: 149300, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
-        { id: "del_14", img: "", name: "Куриное \"Филе\" / Kurinniy Baliq (ТК, 0.4 кг)", price: 61200, unitWeightKg: 0.4, pricingMode: "fixed", returnable: true },
+        { id: "del_11", img: "", name: "Мясной слитка Uzun (Афсона)", price: 52000, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
+        { id: "del_12", img: "", name: "Асл Покиза Тил рулет (Атабеков)", price: 183900, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "del_13", img: "", name: "Асл Покиза Тил слитка (Атабеков)", price: 149300, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
+        { id: "del_14", img: "", name: "Куриное Филе / Kurinniy Baliq (ТК, 0.4 кг)", price: 61200, unitWeightKg: 0.4, pricingMode: "fixed", returnable: true },
         { id: "del_15", img: "", name: "Ден ноч (Афсона)", price: 52000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "del_16", img: "", name: "\"Зирали Казы\" / Tovuq qazi (куриный, ТК)", price: 85200, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
-        { id: "del_17", img: "", name: "\"Индейка квадрат\" (Афсона)", price: 52000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
-        { id: "del_18", img: "", name: "\"Слиток\" Атабеков (Индейка, 0.3 кг)", price: 83100, unitWeightKg: 0.3, pricingMode: "fixed", returnable: true },
-        { id: "del_19", img: "", name: "\"Слиток\" Атабеков Uzun (Индейка, 0.7 кг)", price: 83100, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
-        { id: "del_20", img: "", name: "Арзон \"Кази\" (Атабеков)", price: 182400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "del_21", img: "", name: "\"Индейка слиток\" Afsona Uzun (0.7 кг)", price: 52000, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
-        { id: "del_22", img: "", name: "\"Золотой рулет\" Атабеков (куриный)", price: 80100, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
-        { id: "del_23", img: "", name: "Асл Покиза \"ТойТараш\" (Атабеков)", price: 357000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
-        { id: "del_24", img: "", name: "Куриное \"Филе\" / Kurinniy Baliq (ТК, 0.6 кг)", price: 61200, unitWeightKg: 0.6, pricingMode: "fixed", returnable: true },
+        { id: "del_16", img: "", name: "Зирали Казы / Tovuq qazi (куриный, ТК)", price: 85200, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
+        { id: "del_17", img: "", name: "Индейка квадрат (Афсона)", price: 52000, unitWeightKg: 0.5, pricingMode: "fixed", returnable: true },
+        { id: "del_18", img: "", name: "Слиток Атабеков (Индейка, 0.3 кг)", price: 83100, unitWeightKg: 0.3, pricingMode: "fixed", returnable: true },
+        { id: "del_19", img: "", name: "Слиток Атабеков Uzun (Индейка, 0.7 кг)", price: 83100, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
+        { id: "del_20", img: "", name: "Арзон Кази (Атабеков)", price: 182400, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "del_21", img: "", name: "Индейка слиток Afsona Uzun (0.7 кг)", price: 52000, unitWeightKg: 0.7, pricingMode: "fixed", returnable: true },
+        { id: "del_22", img: "", name: "Золотой рулет Атабеков (куриный)", price: 80100, unitWeightKg: 0.8, pricingMode: "fixed", returnable: true },
+        { id: "del_23", img: "", name: "Асл Покиза ТойТараш (Атабеков)", price: 357000, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
+        { id: "del_24", img: "", name: "Куриное Филе / Kurinniy Baliq (ТК, 0.6 кг)", price: 61200, unitWeightKg: 0.6, pricingMode: "fixed", returnable: true },
         { id: "del_25", img: "", name: "Набор Atabekov 0.6+Экстра 0.5 (Акция)", price: 47300, unitWeightKg: 1, pricingMode: "fixed", returnable: true },
         { id: "del_26", img: "", name: "Набор Atabekov Premium 3", price: 80000, unitWeightKg: 1, pricingMode: "fixed", returnable: true }
       ]
@@ -533,7 +536,6 @@
       return cart[item.id];
     }
 
-    // Цена 1 шт./батона/пачки: если цена за кг — умножаем на выход 1 шт.
     function getSinglePiecePrice(item, unitWeightKg) {
       const w = Number(unitWeightKg || item.unitWeightKg || 1);
       if (item.pricingMode === "byWeight") {
@@ -635,119 +637,126 @@
     function renderGrid() {
       const gridEl = document.getElementById("grid");
       gridEl.innerHTML = "";
-      const items = CATALOG[activeCategory] || [];
+      try {
+        const items = CATALOG[activeCategory] || [];
 
-      items.forEach((item) => {
-        const entry = cart[item.id] || {
-          qty: 0,
-          unitWeightKg: item.unitWeightKg || 1,
-          returnedQty: 0
-        };
-        const canReturn = isReturnAllowed(item);
-        const currentWeight = entry.unitWeightKg || item.unitWeightKg || 1;
-        const piecePrice = getSinglePiecePrice(item, currentWeight);
-        const lineSum = getLineTotal(entry);
+        items.forEach((item) => {
+          const entry = cart[item.id] || {
+            qty: 0,
+            unitWeightKg: item.unitWeightKg || 1,
+            returnedQty: 0
+          };
+          const canReturn = isReturnAllowed(item);
+          const currentWeight = entry.unitWeightKg || item.unitWeightKg || 1;
+          const piecePrice = getSinglePiecePrice(item, currentWeight);
+          const lineSum = getLineTotal(entry);
 
-        const card = document.createElement("div");
-        card.className = "card";
+          const card = document.createElement("div");
+          card.className = "card";
 
-        const imgSrc = resolveImgSrc(item.img);
-        if (imgSrc) {
-          const imgEl = document.createElement("img");
-          imgEl.className = "thumb";
-          imgEl.src = imgSrc;
-          imgEl.alt = item.name;
-          imgEl.loading = "lazy";
-          imgEl.onerror = () => {
+          const imgSrc = resolveImgSrc(item.img);
+          if (imgSrc) {
+            const imgEl = document.createElement("img");
+            imgEl.className = "thumb";
+            imgEl.src = imgSrc;
+            imgEl.alt = item.name;
+            imgEl.loading = "lazy";
+            imgEl.onerror = () => {
+              const ph = document.createElement("div");
+              ph.className = "thumb-placeholder";
+              ph.textContent = "Нет фото";
+              imgEl.replaceWith(ph);
+            };
+            card.appendChild(imgEl);
+          } else {
             const ph = document.createElement("div");
             ph.className = "thumb-placeholder";
             ph.textContent = "Нет фото";
-            imgEl.replaceWith(ph);
-          };
-          card.appendChild(imgEl);
-        } else {
-          const ph = document.createElement("div");
-          ph.className = "thumb-placeholder";
-          ph.textContent = "Нет фото";
-          card.appendChild(ph);
-        }
+            card.appendChild(ph);
+          }
 
-        const title = document.createElement("div");
-        title.className = "title";
-        title.textContent = item.name;
+          const title = document.createElement("div");
+          title.className = "title";
+          title.textContent = item.name;
 
-        const subInfo = document.createElement("div");
-        subInfo.className = "sub-info";
-        subInfo.textContent = item.pricingMode === "byWeight"
-          ? `${formatSum(item.price)} сум/кг • выход ${formatWeightKg(currentWeight)} кг`
-          : `Выход: ${formatWeightKg(currentWeight)} кг`;
+          const subInfo = document.createElement("div");
+          subInfo.className = "sub-info";
+          subInfo.textContent = item.pricingMode === "byWeight"
+            ? `${formatSum(item.price)} сум/кг • выход ${formatWeightKg(currentWeight)} кг`
+            : `Выход: ${formatWeightKg(currentWeight)} кг`;
 
-        const price = document.createElement("div");
-        price.className = "price";
-        price.textContent = item.pricingMode === "byWeight"
-          ? `1 шт. (${formatWeightKg(currentWeight)} кг): ${formatSum(piecePrice)} сум`
-          : `${formatSum(piecePrice)} сум`;
+          const price = document.createElement("div");
+          price.className = "price";
+          price.textContent = item.pricingMode === "byWeight"
+            ? `1 шт. (${formatWeightKg(currentWeight)} кг): ${formatSum(piecePrice)} сум`
+            : `${formatSum(piecePrice)} сум`;
 
-        const lineSumEl = document.createElement("div");
-        lineSumEl.className = "line-sum";
-        if (entry.qty > 0) {
-          lineSumEl.textContent = item.pricingMode === "byWeight"
-            ? `Взято: ${entry.qty} шт. (${formatWeightKg(entry.qty * currentWeight)} кг) = ${formatSum(lineSum)} сум`
-            : `Взято: ${entry.qty} шт. = ${formatSum(lineSum)} сум`;
-        }
+          const lineSumEl = document.createElement("div");
+          lineSumEl.className = "line-sum";
+          if (entry.qty > 0) {
+            lineSumEl.textContent = item.pricingMode === "byWeight"
+              ? `Взято: ${entry.qty} шт. (${formatWeightKg(entry.qty * currentWeight)} кг) = ${formatSum(lineSum)} сум`
+              : `Взято: ${entry.qty} шт. = ${formatSum(lineSum)} сум`;
+          }
 
-        card.appendChild(title);
-        card.appendChild(subInfo);
-        card.appendChild(price);
-        card.appendChild(lineSumEl);
+          card.appendChild(title);
+          card.appendChild(subInfo);
+          card.appendChild(price);
+          card.appendChild(lineSumEl);
 
-        if (!canReturn) {
-          const note = document.createElement("div");
-          note.className = "no-return-note";
-          note.textContent = "Без возврата";
-          card.appendChild(note);
-        }
+          if (!canReturn) {
+            const note = document.createElement("div");
+            note.className = "no-return-note";
+            note.textContent = "Без возврата";
+            card.appendChild(note);
+          }
 
-        const controls = document.createElement("div");
-        controls.className = "controls";
+          const controls = document.createElement("div");
+          controls.className = "controls";
 
-        const minusBtn = document.createElement("button");
-        minusBtn.className = "btn";
-        minusBtn.textContent = "−";
-        minusBtn.disabled = entry.qty <= 0;
-        minusBtn.onclick = () => changeQty(item, -1);
+          const minusBtn = document.createElement("button");
+          minusBtn.className = "btn";
+          minusBtn.textContent = "−";
+          minusBtn.disabled = entry.qty <= 0;
+          minusBtn.onclick = () => changeQty(item, -1);
 
-        const qtySpan = document.createElement("span");
-        qtySpan.className = "qty";
-        qtySpan.textContent = entry.qty;
+          const qtySpan = document.createElement("span");
+          qtySpan.className = "qty";
+          qtySpan.textContent = entry.qty;
 
-        const plusBtn = document.createElement("button");
-        plusBtn.className = "btn";
-        plusBtn.textContent = "+";
-        plusBtn.onclick = () => changeQty(item, 1);
+          const plusBtn = document.createElement("button");
+          plusBtn.className = "btn";
+          plusBtn.textContent = "+";
+          plusBtn.onclick = () => changeQty(item, 1);
 
-        controls.appendChild(minusBtn);
-        controls.appendChild(qtySpan);
-        controls.appendChild(plusBtn);
-        card.appendChild(controls);
+          controls.appendChild(minusBtn);
+          controls.appendChild(qtySpan);
+          controls.appendChild(plusBtn);
+          card.appendChild(controls);
 
-        const editBtn = document.createElement("button");
-        editBtn.className = "edit-btn";
-        editBtn.textContent = "Выход / кол-во";
-        editBtn.onclick = () => openPunchModal(item);
-        card.appendChild(editBtn);
+          const editBtn = document.createElement("button");
+          editBtn.className = "edit-btn";
+          editBtn.textContent = "Выход / кол-во";
+          editBtn.onclick = () => openPunchModal(item);
+          card.appendChild(editBtn);
 
-        const retBtn = document.createElement("button");
-        retBtn.className = "return-btn";
-        retBtn.textContent = entry.returnedQty > 0
-          ? `Возврат: ${entry.returnedQty} шт.`
-          : "Оформить возврат";
-        retBtn.disabled = !canReturn;
-        retBtn.onclick = () => returnOneItem(item);
-        card.appendChild(retBtn);
+          const retBtn = document.createElement("button");
+          retBtn.className = "return-btn";
+          retBtn.textContent = entry.returnedQty > 0
+            ? `Возврат: ${entry.returnedQty} шт.`
+            : "Оформить возврат";
+          retBtn.disabled = !canReturn;
+          retBtn.onclick = () => returnOneItem(item);
+          card.appendChild(retBtn);
 
-        gridEl.appendChild(card);
-      });
+          gridEl.appendChild(card);
+        });
+      } catch (e) {
+        const errBox = document.createElement("div");
+        errBox.className = "err-box";
+        errBox.textContent = "Ошибка отображения товаров: " + e.message;
+        gridEl.appendChild(errBox);
+      }
     }
 
     function buildOrderDetails() {
