@@ -296,6 +296,7 @@
     <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
   </div>
 
+  <!-- Окно уточнения выхода и количества -->
   <div class="modal-backdrop" id="punchModal">
     <div class="modal">
       <h2 id="punchTitle">Уточнить позицию</h2>
@@ -315,6 +316,7 @@
     </div>
   </div>
 
+  <!-- Окно оформления заказа -->
   <div class="modal-backdrop" id="checkoutModal">
     <div class="modal">
       <h2>Оформление заказа</h2>
@@ -341,6 +343,10 @@
     const MAX_TG_LEN = 3800;
     const IMG_BASE_PATH = "images/";
 
+    // pricingMode:
+    // "byWeight" — price за 1 кг, unitWeightKg — выход 1 шт./батона/пачки в кг.
+    //              1 шт. стоит: Math.round(price * unitWeightKg).
+    // "fixed"    — price уже указана за 1 шт./пачку (unitWeightKg — справочный вес).
     const CATALOG = {
       "Сосиска кг": [
         { id: "skg_1", img: "", name: "Сосиски Полосатые (ТК)", price: 43900, unitWeightKg: 1, pricingMode: "byWeight", returnable: true },
@@ -509,8 +515,9 @@
     }
 
     function isReturnAllowed(item) {
+      if (!item) return false;
       if (item.returnable === false) return false;
-      const lowerName = item.name.toLowerCase();
+      const lowerName = String(item.name || "").toLowerCase();
       if (lowerName.includes("манзур") || lowerName.includes("нарез")) return false;
       return true;
     }
@@ -529,27 +536,35 @@
         cart[item.id] = {
           item,
           qty: 0,
-          unitWeightKg: item.unitWeightKg || 1,
+          unitWeightKg: Number(item.unitWeightKg || 1),
           returnedQty: 0
         };
       }
       return cart[item.id];
     }
 
-    function getSinglePiecePrice(item, unitWeightKg) {
+    function getSafePiecePrice(item, unitWeightKg) {
+      if (!item) return 0;
+      const mode = item.pricingMode || "fixed";
       const w = Number(unitWeightKg || item.unitWeightKg || 1);
-      if (item.pricingMode === "byWeight") {
-        return Math.round(item.price * w);
+      if (mode === "byWeight") {
+        return Math.round(Number(item.price || 0) * w);
       }
-      return Math.round(item.price);
+      return Math.round(Number(item.price || 0));
+    }
+
+    function getSinglePiecePrice(item, unitWeightKg) {
+      return getSafePiecePrice(item, unitWeightKg);
     }
 
     function getLineTotal(entry) {
-      const piecePrice = getSinglePiecePrice(entry.item, entry.unitWeightKg);
-      return Math.round(entry.qty * piecePrice);
+      if (!entry || !entry.item) return 0;
+      const piecePrice = getSafePiecePrice(entry.item, entry.unitWeightKg);
+      return Math.round((entry.qty || 0) * piecePrice);
     }
 
     function changeQty(item, delta) {
+      if (!item) return;
       const entry = ensureCartEntry(item);
       const nextQty = entry.qty + delta;
       if (nextQty < 0) return;
@@ -559,17 +574,19 @@
     }
 
     function openPunchModal(item) {
+      if (!item) return;
       const entry = ensureCartEntry(item);
       activePunchItem = item;
+      const mode = item.pricingMode || "fixed";
 
-      document.getElementById("punchTitle").textContent = item.name;
+      document.getElementById("punchTitle").textContent = item.name || "Позиция";
       const qtyInput = document.getElementById("punchQtyInput");
       const weightInput = document.getElementById("punchWeightInput");
       const weightLabel = document.getElementById("punchWeightLabel");
 
       qtyInput.value = entry.qty > 0 ? entry.qty : 1;
       weightInput.value = formatWeightKg(entry.unitWeightKg);
-      weightLabel.textContent = item.pricingMode === "byWeight"
+      weightLabel.textContent = mode === "byWeight"
         ? `Выход 1 шт./батона (кг) — цена ${formatSum(item.price)} сум/кг`
         : "Выход / вес 1 шт./пачки (кг)";
 
@@ -581,7 +598,7 @@
       if (!activePunchItem) return;
       const qty = Math.max(0, parseInt(document.getElementById("punchQtyInput").value || "0", 10));
       const weightKg = Math.max(0.001, parseFloat(document.getElementById("punchWeightInput").value || String(activePunchItem.unitWeightKg || 1)));
-      const piecePrice = getSinglePiecePrice(activePunchItem, weightKg);
+      const piecePrice = getSafePiecePrice(activePunchItem, weightKg);
       const total = Math.round(qty * piecePrice);
       const totalKg = formatWeightKg(qty * weightKg);
 
@@ -592,6 +609,7 @@
     }
 
     function returnOneItem(item) {
+      if (!item) return;
       if (!isReturnAllowed(item)) {
         alert("На Манзур и нарезанные позиции возврат недоступен.");
         return;
@@ -607,10 +625,11 @@
       let netSum = 0;
 
       Object.values(cart).forEach((entry) => {
+        if (!entry || !entry.item) return;
         const { item, qty, returnedQty } = entry;
         totalCount += qty;
         const effectiveReturn = isReturnAllowed(item) ? returnedQty : 0;
-        const piecePrice = getSinglePiecePrice(item, entry.unitWeightKg);
+        const piecePrice = getSafePiecePrice(item, entry.unitWeightKg);
         netSum += getLineTotal(entry) - Math.round(effectiveReturn * piecePrice);
       });
 
@@ -638,18 +657,19 @@
       const gridEl = document.getElementById("grid");
       gridEl.innerHTML = "";
       try {
-        const items = CATALOG[activeCategory] || [];
+        const items = (CATALOG[activeCategory] || []).filter(Boolean);
 
         items.forEach((item) => {
+          const mode = item.pricingMode || "fixed";
           const entry = cart[item.id] || {
             qty: 0,
-            unitWeightKg: item.unitWeightKg || 1,
+            unitWeightKg: Number(item.unitWeightKg || 1),
             returnedQty: 0
           };
           const canReturn = isReturnAllowed(item);
-          const currentWeight = entry.unitWeightKg || item.unitWeightKg || 1;
-          const piecePrice = getSinglePiecePrice(item, currentWeight);
-          const lineSum = getLineTotal(entry);
+          const currentWeight = Number(entry.unitWeightKg || item.unitWeightKg || 1);
+          const piecePrice = getSafePiecePrice(item, currentWeight);
+          const lineSum = getLineTotal({ ...entry, item, unitWeightKg: currentWeight });
 
           const card = document.createElement("div");
           card.className = "card";
@@ -659,7 +679,7 @@
             const imgEl = document.createElement("img");
             imgEl.className = "thumb";
             imgEl.src = imgSrc;
-            imgEl.alt = item.name;
+            imgEl.alt = item.name || "";
             imgEl.loading = "lazy";
             imgEl.onerror = () => {
               const ph = document.createElement("div");
@@ -677,24 +697,24 @@
 
           const title = document.createElement("div");
           title.className = "title";
-          title.textContent = item.name;
+          title.textContent = item.name || "Без названия";
 
           const subInfo = document.createElement("div");
           subInfo.className = "sub-info";
-          subInfo.textContent = item.pricingMode === "byWeight"
+          subInfo.textContent = mode === "byWeight"
             ? `${formatSum(item.price)} сум/кг • выход ${formatWeightKg(currentWeight)} кг`
             : `Выход: ${formatWeightKg(currentWeight)} кг`;
 
           const price = document.createElement("div");
           price.className = "price";
-          price.textContent = item.pricingMode === "byWeight"
+          price.textContent = mode === "byWeight"
             ? `1 шт. (${formatWeightKg(currentWeight)} кг): ${formatSum(piecePrice)} сум`
             : `${formatSum(piecePrice)} сум`;
 
           const lineSumEl = document.createElement("div");
           lineSumEl.className = "line-sum";
           if (entry.qty > 0) {
-            lineSumEl.textContent = item.pricingMode === "byWeight"
+            lineSumEl.textContent = mode === "byWeight"
               ? `Взято: ${entry.qty} шт. (${formatWeightKg(entry.qty * currentWeight)} кг) = ${formatSum(lineSum)} сум`
               : `Взято: ${entry.qty} шт. = ${formatSum(lineSum)} сум`;
           }
@@ -764,14 +784,16 @@
       let totalNet = 0;
 
       Object.values(cart).forEach((entry) => {
+        if (!entry || !entry.item) return;
         const { item, qty, returnedQty } = entry;
-        const weightKg = entry.unitWeightKg || item.unitWeightKg || 1;
-        const piecePrice = getSinglePiecePrice(item, weightKg);
+        const mode = item.pricingMode || "fixed";
+        const weightKg = Number(entry.unitWeightKg || item.unitWeightKg || 1);
+        const piecePrice = getSafePiecePrice(item, weightKg);
 
         if (qty > 0) {
           const lineSum = getLineTotal(entry);
           const totalKg = formatWeightKg(qty * weightKg);
-          if (item.pricingMode === "byWeight") {
+          if (mode === "byWeight") {
             lines.push(`• ${item.name} (${formatSum(item.price)}/кг × ${formatWeightKg(weightKg)} кг = ${formatSum(piecePrice)}/шт, всего ${totalKg} кг) ×${qty} = ${formatSum(lineSum)}`);
           } else {
             lines.push(`• ${item.name} ×${qty} = ${formatSum(lineSum)}`);
