@@ -55,6 +55,30 @@
       flex-direction: column;
       justify-content: space-between;
     }
+    .thumb {
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      border-radius: 9px;
+      background: #242933;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .thumb-placeholder {
+      width: 100%;
+      height: 118px;
+      border-radius: 9px;
+      background: #242933;
+      border: 1px dashed #374151;
+      color: #9ca3af;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      text-align: center;
+      padding: 6px;
+    }
     .title {
       font-size: 14px;
       font-weight: 600;
@@ -253,132 +277,174 @@
     const TELEGRAM_USERNAME = "";
     const MAX_TG_LEN = 3800;
 
+    // Укажите папку с картинками в репозитории, например: "images/" или "./img/"
+    const IMG_BASE_PATH = "images/";
+
     const CATALOG = {
-      "Сосиски кг": [
-        { id: "skg_2", name: "Куринные (за кг)", price: 37600, returnable: true },
-        { id: "skg_3", name: "Тигр (за кг)", price: 39300, returnable: true },
-        { id: "skg_4", name: "Сарделька (за кг)", price: 42500, returnable: true },
-        { id: "skg_5", name: "Молочные ТК (за кг)", price: 43200, returnable: true },
-        { id: "skg_6", name: "Полосатый (за кг)", price: 44900, returnable: true },
-        { id: "skg_7", name: "Охотничьи ГАЗ Афсона (за кг, выход 0.7)", price: 38920, returnable: true },
-        { id: "skg_8", name: "Охотничьи Афсона в/у (за кг)", price: 55600, returnable: true },
-        { id: "skg_9", name: "Молочные Атабеков (за кг)", price: 71700, returnable: true }
+      "Сосиска кг": [
+        { id: "skg_1", img: "", name: "Сосиски \"Полосатые\" (ТК, выход 1 кг)", price: 43900, returnable: true },
+        { id: "skg_2", img: "", name: "Егерские Газ Атабеков (выход 0.7 кг)", price: 76500, returnable: true },
+        { id: "skg_3", img: "", name: "Сосиски \"ТИГР\" (Афсона, выход 1 кг)", price: 38300, returnable: true },
+        { id: "skg_4", img: "", name: "\"Молочные Атабеков\" Газ (выход 0.7 кг)", price: 71900, returnable: true },
+        { id: "skg_5", img: "", name: "Сосиски Роял (Афсона)", price: 26700, returnable: true },
+        { id: "skg_6", img: "", name: "\"Молочные Атабеков\" в/у (выход 0.5 кг)", price: 71900, returnable: true },
+        { id: "skg_7", img: "", name: "Сосиска Сарделька (Афсона, выход 1.1 кг)", price: 41500, returnable: true },
+        { id: "skg_8", img: "", name: "\"Молочные Атабеков\" (выход 1 кг)", price: 71900, returnable: true },
+        { id: "skg_9", img: "", name: "Сосиски \"Куринные\" (Афсона, выход 1 кг)", price: 35600, returnable: true },
+        { id: "skg_10", img: "", name: "Сосиски \"Егерские\" ТК", price: 68800, returnable: true },
+        { id: "skg_11", img: "", name: "Сосиски Рикко Узун (Атабеков, выход 1 кг)", price: 78900, returnable: true },
+        { id: "skg_12", img: "", name: "\"ТК\" \"Canada сир\" (выход 1 кг)", price: 40600, returnable: true },
+        { id: "skg_13", img: "", name: "Сарделка рикко Атабеков (выход 0.6 кг)", price: 78900, returnable: true },
+        { id: "skg_14", img: "", name: "Сосиска \"Молочные ТК\" (выход 1 кг)", price: 42200, returnable: true }
       ],
-      "Сосиски": [
-        { id: "sos_1", name: "Хот-Дог Кэнадискый", price: 11300, returnable: true },
-        { id: "sos_2", name: "Охотничьи Афсона (выход 200 г)", price: 11340, returnable: true },
-        { id: "sos_3", name: "Чиккен", price: 14200, returnable: true },
-        { id: "sos_4", name: "Атабеков Canada", price: 25100, returnable: true },
-        { id: "sos_5", name: "Hot Dog America", price: 25900, returnable: true },
-        { id: "sos_6", name: "Сыром Атабеков", price: 27800, returnable: true },
-        { id: "sos_7", name: "Бир Зумда", price: 29400, returnable: true },
-        { id: "sos_8", name: "С Сыром", price: 30640, returnable: true },
-        { id: "sos_9", name: "Для завтрака (за кг, выход 450 г)", price: 14625, returnable: true },
-        { id: "sos_10", name: "Пиканто", price: 35300, returnable: true },
-        { id: "sos_11", name: "Молочные Атабеков 0.5 кг", price: 35850, returnable: true },
-        { id: "sos_12", name: "Сарделька Рикко (выход 0.6)", price: 45720, returnable: true },
-        { id: "sos_13", name: "Сарделька 1.1 кг", price: 46750, returnable: true },
-        { id: "sos_14", name: "Венские Пирамида (за кг, выход 0.7)", price: 32970, returnable: true },
-        { id: "sos_15", name: "Молочные Атабеков (выход 0.7)", price: 50190, returnable: true },
-        { id: "sos_16", name: "Егерские Атабеков", price: 53340, returnable: true },
-        { id: "sos_17", name: "Егерские Газ (выход 0.7)", price: 53340, returnable: true },
-        { id: "sos_18", name: "Рикко", price: 55020, returnable: true }
+      "Сосиска шт": [
+        { id: "sos_1", img: "", name: "Сосиски \"С Сыром\" (ТК, выход 0.4 кг)", price: 76900, returnable: true },
+        { id: "sos_2", img: "", name: "Охотничьи Афсона (выход 0.2 кг)", price: 55500, returnable: true },
+        { id: "sos_3", img: "", name: "\"Бир Зумда\" American Big Hot Dog (ТК)", price: 29300, returnable: true },
+        { id: "sos_4", img: "", name: "Сосиски HOT DOG SAS AMERICA (Афсона)", price: 25000, returnable: true },
+        { id: "sos_5", img: "", name: "\"Венские пирамида\" в/к (ТК, выход 0.7 кг)", price: 47100, returnable: true },
+        { id: "sos_6", img: "", name: "Сосиски \"Чиккен\" (Афсона, 12 шт)", price: 13600, returnable: true },
+        { id: "sos_7", img: "", name: "\"Атабеков\" \"Canada\"", price: 25600, returnable: true },
+        { id: "sos_8", img: "", name: "\"Охотничьи\" в/у Атабеков (выход 0.7 кг)", price: 94600, returnable: true },
+        { id: "sos_9", img: "", name: "Сосиски \"Охотничьи\" Афсона в/у", price: 55500, returnable: true },
+        { id: "sos_10", img: "", name: "Сосиски Атабеков \"Пиканто\"", price: 35900, returnable: true },
+        { id: "sos_11", img: "", name: "Сосиски Атабеков \"Сыром\" (Amerikano, 450г)", price: 28200, returnable: true },
+        { id: "sos_12", img: "", name: "Сосиски \"Для завтрака\" в/у (Афсона)", price: 31500, returnable: true },
+        { id: "sos_13", img: "", name: "\"Охотничьи\" в/к (ТК, выход 0.15 кг)", price: 75400, returnable: true }
       ],
-      "Копчёные": [
-        { id: "kop_1", name: "Лаззат Б1", price: 11800, returnable: true },
-        { id: "kop_2", name: "Краковская Афсона", price: 14190, returnable: true },
-        { id: "kop_3", name: "Манзур Б1 0.5 кг", price: 14800, returnable: false },
-        { id: "kop_4", name: "Манзур Б1 0.6 кг", price: 19200, returnable: false },
-        { id: "kop_5", name: "Австрийский", price: 22200, returnable: true },
-        { id: "kop_6", name: "Невская Афсона", price: 23900, returnable: true },
-        { id: "kop_7", name: "Милано", price: 27300, returnable: true },
-        { id: "kop_8", name: "Турист", price: 28150, returnable: true },
-        { id: "kop_9", name: "Крак Банан (за кг 36100, выход 180 г, шт.)", price: 6498, returnable: true },
-        { id: "kop_10", name: "Атабеков Favorit", price: 38800, returnable: true },
-        { id: "kop_11", name: "Атабеков А.А", price: 54000, returnable: true },
-        { id: "kop_12", name: "Крак ТК Говяжий (за кг 67300, выход 200 г, шт.)", price: 13460, returnable: true },
-        { id: "kop_13", name: "Атабеков Аристократ", price: 88850, returnable: true },
-        { id: "kop_14", name: "Афсона копченный штучный", price: 25900, returnable: true }
+      "Копчёный шт": [
+        { id: "kop_1", img: "", name: "\"Милано\" 55 (выход 0.8 кг)", price: 46300, returnable: true },
+        { id: "kop_2", img: "", name: "\"Милано\" в/к", price: 25300, returnable: true },
+        { id: "kop_3", img: "", name: "Сервелат Афсона", price: 45400, returnable: true },
+        { id: "kop_4", img: "", name: "Атабеков ПК 55 (выход 1 кг)", price: 95200, returnable: true },
+        { id: "kop_5", img: "", name: "Колб. коп. \"Краковская Афсона ярим в/у\"", price: 46300, returnable: true },
+        { id: "kop_6", img: "", name: "Краковская Атабеков (Золотая коллекция, выход 0.3 кг)", price: 79300, returnable: true },
+        { id: "kop_7", img: "", name: "Краковская Афсона (выход 0.3 кг)", price: 45300, returnable: true },
+        { id: "kop_8", img: "", name: "\"Атабеков\" Аристократ (выход 0.5 кг)", price: 179800, returnable: true },
+        { id: "kop_9", img: "", name: "\"Московский Атабеков\" (выход 0.6 кг)", price: 84200, returnable: true },
+        { id: "kop_10", img: "", name: "Краковская Говяжья (ТК, выход 0.2 кг)", price: 67200, returnable: true },
+        { id: "kop_11", img: "", name: "Колб. коп. \"Австрийский\" вак (Афсона)", price: 20100, returnable: true },
+        { id: "kop_12", img: "", name: "\"Невская\" (Афсона)", price: 23000, returnable: true },
+        { id: "kop_13", img: "", name: "Сетка говяжий (Афсона)", price: 69200, returnable: true },
+        { id: "kop_14", img: "", name: "Батон Афсона (Сервелат)", price: 53900, returnable: true },
+        { id: "kop_15", img: "", name: "Лаззат Б1 (Атабеков, выход 0.4 кг)", price: 29500, returnable: true },
+        { id: "kop_16", img: "", name: "Колб. коп. \"Краковская Афсона в/у\"", price: 46800, returnable: true },
+        { id: "kop_17", img: "", name: "\"Турист\" в/к (ТК, выход 0.5 кг)", price: 55300, returnable: true },
+        { id: "kop_18", img: "", name: "Колб. коп. \"Тошкентим\" ТК (Атабеков)", price: 50100, returnable: true },
+        { id: "kop_19", img: "", name: "Атабеков \"Favorit\"", price: 38400, returnable: true },
+        { id: "kop_20", img: "", name: "Колб. коп. \"Манзур\" Б1 (выход 0.6 кг)", price: 19500, returnable: false },
+        { id: "kop_21", img: "", name: "Краковская Б1", price: 33000, returnable: true },
+        { id: "kop_22", img: "", name: "Баварский когоз вакуум (Афсона)", price: 18400, returnable: true },
+        { id: "kop_23", img: "", name: "Колб. коп. \"Манзур\" Б1 (выход 0.5 кг)", price: 15000, returnable: false },
+        { id: "kop_24", img: "", name: "Севимли ТК (выход 0.9 кг)", price: 66700, returnable: true },
+        { id: "kop_25", img: "", name: "Колб. коп \"Сервелат восточный 55\" ТК", price: 52200, returnable: true },
+        { id: "kop_26", img: "", name: "\"Астория Атабеков\" (выход 0.8 кг)", price: 77700, returnable: true },
+        { id: "kop_27", img: "", name: "Колб. коп. \"Краковская АФСОНА\" БАНАН", price: 37300, returnable: true },
+        { id: "kop_28", img: "", name: "Атабеков ПК 65 (выход 1 кг)", price: 95200, returnable: true },
+        { id: "kop_29", img: "", name: "Колб. коп. \"Сервелат ТК\" (выход 0.8 кг)", price: 48800, returnable: true },
+        { id: "kop_30", img: "", name: "Сайохат \"Атабеков\" (выход 1.5 кг)", price: 88200, returnable: true },
+        { id: "kop_31", img: "", name: "Столичная Ассорти", price: 38100, returnable: true },
+        { id: "kop_32", img: "", name: "\"Коко\" Афсона", price: 24000, returnable: true },
+        { id: "kop_33", img: "", name: "Колб. коп. \"Говяжая\" ТК 65", price: 66700, returnable: true },
+        { id: "kop_34", img: "", name: "Колб. коп. \"Боварский\" Афсона", price: 17400, returnable: true },
+        { id: "kop_35", img: "", name: "АФСОНА 65 / Afsona 65 (выход 1 кг)", price: 47600, returnable: true },
+        { id: "kop_36", img: "", name: "\"Салями Атабеков\" (выход 0.8 кг)", price: 84200, returnable: true },
+        { id: "kop_37", img: "", name: "\"Севимли\" (ТК, выход 0.8 кг)", price: 66700, returnable: true },
+        { id: "kop_38", img: "", name: "Атабеков 60 (выход 1.2 кг)", price: 84200, returnable: true },
+        { id: "kop_39", img: "", name: "Алпинский Сервелат (выход 0.8 кг)", price: 78500, returnable: true },
+        { id: "kop_40", img: "", name: "Salyami 65 Afsona", price: 53400, returnable: true }
       ],
-      "Килограммовые": [
-        { id: "kg_1", name: "Городская Афсона (за кг, выход 0.8)", price: 29200, returnable: true },
-        { id: "kg_2", name: "Милано 55", price: 37840, returnable: true },
-        { id: "kg_3", name: "Сервелат ТК (выход 0.8)", price: 39840, returnable: true },
-        { id: "kg_4", name: "Сервалат Афсона", price: 47500, returnable: true },
-        { id: "kg_5", name: "Пукон", price: 47700, returnable: true },
-        { id: "kg_6", name: "Афсона 65", price: 48600, returnable: true },
-        { id: "kg_7", name: "Московская Атабеков (за кг, выход 0.6)", price: 30168, returnable: true },
-        { id: "kg_8", name: "Salame ТК", price: 53800, returnable: true },
-        { id: "kg_9", name: "Севимли (за кг 67700, выход 0.8)", price: 54160, returnable: true },
-        { id: "kg_10", name: "Салями Афсона (за кг 54400, выход 1.3)", price: 70720, returnable: true },
-        { id: "kg_11", name: "Батон Афсона", price: 55900, returnable: true },
-        { id: "kg_12", name: "Ташкент Сервелат ТК", price: 59600, returnable: true },
-        { id: "kg_13", name: "Зернистый Атабеков (за кг 61860, выход 0.6)", price: 37116, returnable: true },
-        { id: "kg_14", name: "Астория Атабеков (выход 0.8)", price: 61920, returnable: true },
-        { id: "kg_15", name: "Шедевр М (за кг 42500, выход 1.5 кг)", price: 63750, returnable: true },
-        { id: "kg_16", name: "Салями Атабеков (выход 0.8)", price: 67040, returnable: true },
-        { id: "kg_17", name: "Говяжая ТК 65", price: 67700, returnable: true },
-        { id: "kg_18", name: "Столичная (за кг 38200, выход 1.8)", price: 68760, returnable: true },
-        { id: "kg_19", name: "Салями Афсона (за кг 54400, выход 1.3)", price: 70720, returnable: true },
-        { id: "kg_20", name: "Шедевр Атабеков 1 кг", price: 73200, returnable: true },
-        { id: "kg_21", name: "Асл Сервелат Атабеков", price: 90240, returnable: true },
-        { id: "kg_22", name: "Атабеков ПК 65", price: 94600, returnable: true },
-        { id: "kg_23", name: "Сайёхат Атабеков (за кг 87700, выход 1.3)", price: 114010, returnable: true },
-        { id: "kg_24", name: "Пукон Атабеков (за кг 97200, выход 1.2)", price: 116640, returnable: true },
-        { id: "kg_25", name: "Шедевр Атабеков 2.5 кг", price: 183000, returnable: true }
+      "Копчёный кг": [
+        { id: "kg_1", img: "", name: "\"Пукон\" Атабеков в/к (Чоризо, выход 1.4 кг)", price: 97700, returnable: true },
+        { id: "kg_2", img: "", name: "Колб. коп. \"Пукон\" в/к (выход 1 кг)", price: 47800, returnable: true },
+        { id: "kg_3", img: "", name: "Pukon oblojka (Афсона, выход 1.2 кг)", price: 47800, returnable: true },
+        { id: "kg_4", img: "", name: "Покон майда", price: 46700, returnable: true }
       ],
-      "Докторские": [
-        { id: "dok_1", name: "Докторская Повар Афсона (за кг 35000, выход 0.5)", price: 17500, returnable: true },
-        { id: "dok_2", name: "Для салатов Б1 (за шт. 22200, выход 0.7)", price: 22200, returnable: true },
-        { id: "dok_3", name: "Докторский Б1 (за кг 24100, выход 0.9)", price: 21690, returnable: true },
-        { id: "dok_4", name: "Докторская Граф (за кг 30400, выход 0.9)", price: 27360, returnable: true },
-        { id: "dok_5", name: "Докторская Повар Афсона (за кг 35000, выход 0.9)", price: 31500, returnable: true },
-        { id: "dok_6", name: "Докторская Роял (выход 0.9)", price: 35460, returnable: true },
-        { id: "dok_7", name: "Особая Докторская (за кг 73900, выход 0.5)", price: 36950, returnable: true },
-        { id: "dok_8", name: "Элитная Атабеков (за кг 38350, выход 0.5)", price: 19175, returnable: true },
-        { id: "dok_9", name: "Докторская Домик (за кг 41000, выход 0.9)", price: 36900, returnable: true },
-        { id: "dok_10", name: "Атабеков Экстра 0.5 кг", price: 41000, returnable: true },
-        { id: "dok_11", name: "Докторская по традиции (за кг 42200, выход 0.9)", price: 37980, returnable: true },
-        { id: "dok_12", name: "Атабеков Особая (за кг 73900, выход 0.9)", price: 66510, returnable: true },
-        { id: "dok_13", name: "Элитная Атабеков 0.9 кг", price: 69030, returnable: true },
-        { id: "dok_14", name: "Атабеков Экстра 0.9 кг", price: 73800, returnable: true }
+      "Докторский": [
+        { id: "dok_1", img: "", name: "Колбаса \"Шедевр\" М (выход 1.5 кг)", price: 40500, returnable: true },
+        { id: "dok_2", img: "", name: "\"Атабеков Экстра\" 0.5 (выход 0.5 кг)", price: 82400, returnable: true },
+        { id: "dok_3", img: "", name: "\"Атабеков Экстра\" 0.9 (выход 0.9 кг)", price: 82400, returnable: true },
+        { id: "dok_4", img: "", name: "\"Ветчина Атабеков\" (выход 0.8 кг)", price: 92900, returnable: true },
+        { id: "dok_5", img: "", name: "Докторская по традиции (Афсона)", price: 41200, returnable: true },
+        { id: "dok_6", img: "", name: "Колбаса \"Шедевр\" (Олмос, Афсона)", price: 30100, returnable: true },
+        { id: "dok_7", img: "", name: "Колбаса Докторская Домик (Афсона)", price: 39900, returnable: true },
+        { id: "dok_8", img: "", name: "Колбаса \"Доктор Повор\" Афсона 0.5 (выход 0.5 кг)", price: 33000, returnable: true },
+        { id: "dok_9", img: "", name: "Доктор Роял (Афсона)", price: 39400, returnable: true },
+        { id: "dok_10", img: "", name: "Колбаса \"Докторская Повар Афсона\"", price: 33000, returnable: true },
+        { id: "dok_11", img: "", name: "\"Докторская\" Роял (Афсона, выход 0.9 кг)", price: 41300, returnable: true },
+        { id: "dok_12", img: "", name: "Колбаса \"Шедевр\" Атабеков (выход 2.5 кг)", price: 73500, returnable: true },
+        { id: "dok_13", img: "", name: "Доктор Б1 кичкина (выход 0.7 кг)", price: 24000, returnable: true },
+        { id: "dok_14", img: "", name: "Колбаса \"Шедевр\" Атабеков (выход 1 кг)", price: 73500, returnable: true },
+        { id: "dok_15", img: "", name: "\"Докторская жёлтый ТК\" (выход 0.9 кг)", price: 40000, returnable: true },
+        { id: "dok_16", img: "", name: "\"Докторская Граф\" (выход 0.9 кг)", price: 29400, returnable: true },
+        { id: "dok_17", img: "", name: "Колбаса \"Шедевр\" ТК (выход 1 кг)", price: 42300, returnable: true },
+        { id: "dok_18", img: "", name: "Элитная Атабеков (выход 0.9 кг)", price: 77100, returnable: true },
+        { id: "dok_19", img: "", name: "\"Особая Докторская Атабеков\" (выход 0.9 кг)", price: 74200, returnable: true },
+        { id: "dok_20", img: "", name: "\"Особая Докторская Атабеков\" (выход 0.5 кг)", price: 74200, returnable: true }
       ],
       "Для завтрака": [
-        { id: "zav_1", name: "Для Завтрака Граф (за кг 27200, выход 0.5)", price: 13600, returnable: true },
-        { id: "zav_2", name: "Для завтрака Афсона (за кг 31200, выход 0.5)", price: 15600, returnable: true },
-        { id: "zav_3", name: "Для завтрака М (за кг 39300, выход 0.5)", price: 19650, returnable: true },
-        { id: "zav_4", name: "Для Завтрака Граф (за кг 27200, выход 0.9)", price: 24480, returnable: true },
-        { id: "zav_5", name: "Для завтрака Афсона (за кг 31200, выход 0.9)", price: 28080, returnable: true },
-        { id: "zav_6", name: "Для завтрака М (за кг 39300, выход 0.9)", price: 35370, returnable: true }
+        { id: "zav_1", img: "", name: "Колбаса \"Для завтрака Т\" (Афсона)", price: 38000, returnable: true },
+        { id: "zav_2", img: "", name: "Колбаса \"Для Завтрака\" МЕГА (Афсона)", price: 30100, returnable: true },
+        { id: "zav_3", img: "", name: "\"Для завтрака М\" (выход 0.9 кг)", price: 38100, returnable: true },
+        { id: "zav_4", img: "", name: "Колбаса \"Для Завтрака\" Граф (выход 0.5 кг)", price: 25200, returnable: true },
+        { id: "zav_5", img: "", name: "\"Для завтрака М 0.5\" (выход 0.5 кг)", price: 38100, returnable: true },
+        { id: "zav_6", img: "", name: "Колбаса \"Для Завтрака\" Граф (выход 0.9 кг)", price: 25200, returnable: true },
+        { id: "zav_7", img: "", name: "Завтрак клетка (Royal Food, выход 0.9 кг)", price: 30100, returnable: true },
+        { id: "zav_8", img: "", name: "Для завтрак афсона мега тико", price: 30100, returnable: true },
+        { id: "zav_9", img: "", name: "Для салатов Б1 (выход 0.75 кг)", price: 22600, returnable: true },
+        { id: "zav_10", img: "", name: "\"Для завтрака\" ХК 0.9 (выход 0.9 кг)", price: 62300, returnable: true }
       ],
-      "Сыры и тушёнка": [
-        { id: "syr_1", name: "Сыр Холланд (за кг 46300, выход 0.2)", price: 9260, returnable: true },
-        { id: "syr_2", name: "Сыр Караван Вак", price: 24900, returnable: true },
-        { id: "syr_3", name: "Сыр Караван", price: 48600, returnable: true },
-        { id: "syr_4", name: "Тушёнка Атабеков", price: 51500, returnable: true },
-        { id: "syr_5", name: "Сыр Фирменный", price: 55600, returnable: true },
-        { id: "syr_6", name: "Сыр Сливичный", price: 57000, returnable: true }
+      "Сыр и тушёнка": [
+        { id: "syr_1", img: "", name: "Тушёнка Атабеков", price: 51300, returnable: true },
+        { id: "syr_2", img: "", name: "Сыр \"ВОСТОЧНЫЙ\" (Восточный мир, ТК)", price: 44500, returnable: true },
+        { id: "syr_3", img: "", name: "Сыр \"ХОЛЛАНД\" (ТК)", price: 44500, returnable: true },
+        { id: "syr_4", img: "", name: "Сыр \"ФИРМЕННЫЙ\" (ТК)", price: 52500, returnable: true },
+        { id: "syr_5", img: "", name: "Сыр \"КАРАВАН\" (ТК, выход 1 кг)", price: 46800, returnable: true },
+        { id: "syr_6", img: "", name: "Сыр \"КАРАВАН\" вак (ТК, выход 0.5 кг)", price: 46800, returnable: true },
+        { id: "syr_7", img: "", name: "Сыр \"СЛИВИЧНЫ\" (Osiyo)", price: 57000, returnable: true },
+        { id: "syr_8", img: "", name: "Тушёнка чемпион (говядина, ТК)", price: 48500, returnable: true }
       ],
-      "Деликатесы": [
-        { id: "del_1", name: "Ден Ночь (за кг 52200, выход 0.5)", price: 26100, returnable: true },
-        { id: "del_2", name: "Рулет Мясной (за кг 66100, выход 0.5)", price: 33050, returnable: true },
-        { id: "del_3", name: "Индейка Слиток Афсона (за кг 52200, выход 0.3)", price: 15660, returnable: true },
-        { id: "del_4", name: "Курица с Зирой (за кг 62300, выход 0.6)", price: 37380, returnable: true },
-        { id: "del_5", name: "Филе Индейки (за кг 70700, выход 0.8)", price: 56560, returnable: true },
-        { id: "del_6", name: "Индейка Слиток Атабеков", price: 82700, returnable: true },
-        { id: "del_7", name: "Тил в/к", price: 160800, returnable: true },
-        { id: "del_8", name: "Тил Слитка (за кг 162000, выход 0.7)", price: 113400, returnable: true },
-        { id: "del_9", name: "Кази Афсона", price: 233700, returnable: true },
-        { id: "del_10", name: "Той Тараш", price: 3876000, returnable: true },
-        { id: "del_11", name: "Кази Атабеков", price: 3876000, returnable: true },
-        { id: "del_12", name: "Индейка слиток Афсона 0.3", price: 52200, returnable: true },
-        { id: "del_13", name: "Золотой рулет (за кг, выход 0.8)", price: 70700, returnable: true }
+      "Деликатесы и наборы": [
+        { id: "del_1", img: "", name: "\"Индейка\" Атабеков (выход 0.5 кг)", price: 83100, returnable: true },
+        { id: "del_2", img: "", name: "Асл Покиза \"Кази\" (Атабеков, выход 1 кг)", price: 357000, returnable: true },
+        { id: "del_3", img: "", name: "Асл Покиза \"Мол Рулет\" (Атабеков, выход 1 кг)", price: 303900, returnable: true },
+        { id: "del_4", img: "", name: "\"Филе по Киевский\" вак (выход 0.8 кг)", price: 70700, returnable: true },
+        { id: "del_5", img: "", name: "\"Рулет Месной\" (Афсона, выход 0.5 кг)", price: 66000, returnable: true },
+        { id: "del_6", img: "", name: "Рулет квадрат (Афсона, выход 0.5 кг)", price: 52000, returnable: true },
+        { id: "del_7", img: "", name: "\"Индейка слиток\" Afsona (выход 0.3 кг)", price: 52000, returnable: true },
+        { id: "del_8", img: "", name: "Til v/k Тил в/к дел (Язык)", price: 152600, returnable: true },
+        { id: "del_9", img: "", name: "\"Индейка\" Атабеков (выход 1 кг)", price: 83100, returnable: true },
+        { id: "del_10", img: "", name: "Рулет квадрат Uzun (Афсона, выход 1 кг)", price: 52000, returnable: true },
+        { id: "del_11", img: "", name: "\"Мясной слитка\" Uzun (Афсона, выход 0.7 кг)", price: 52000, returnable: true },
+        { id: "del_12", img: "", name: "Асл Покиза \"Тил рулет\" (Атабеков, выход 1 кг)", price: 183900, returnable: true },
+        { id: "del_13", img: "", name: "Асл Покиза \"Тил слитка\" (Атабеков, выход 0.7 кг)", price: 149300, returnable: true },
+        { id: "del_14", img: "", name: "Куриное \"Филе\" / Kurinniy Baliq (ТК, выход 0.4 кг)", price: 61200, returnable: true },
+        { id: "del_15", img: "", name: "Ден ноч (Афсона, выход 0.5 кг)", price: 52000, returnable: true },
+        { id: "del_16", img: "", name: "\"Зирали Казы\" / Tovuq qazi (куриный, ТК, выход 0.7 кг)", price: 85200, returnable: true },
+        { id: "del_17", img: "", name: "\"Индейка квадрат\" (Афсона, выход 0.5 кг)", price: 52000, returnable: true },
+        { id: "del_18", img: "", name: "\"Слиток\" Атабеков (Индейка, выход 0.3 кг)", price: 83100, returnable: true },
+        { id: "del_19", img: "", name: "\"Слиток\" Атабеков Uzun (Индейка, выход 0.7 кг)", price: 83100, returnable: true },
+        { id: "del_20", img: "", name: "Арзон \"Кази\" (Атабеков, выход 1 кг)", price: 182400, returnable: true },
+        { id: "del_21", img: "", name: "\"Индейка слиток\" Afsona Uzun (выход 0.7 кг)", price: 52000, returnable: true },
+        { id: "del_22", img: "", name: "\"Золотой рулет\" Атабеков (куриный, выход 0.8 кг)", price: 80100, returnable: true },
+        { id: "del_23", img: "", name: "Асл Покиза \"ТойТараш\" (Атабеков)", price: 357000, returnable: true },
+        { id: "del_24", img: "", name: "Куриное \"Филе\" / Kurinniy Baliq (ТК, выход 0.6 кг)", price: 61200, returnable: true },
+        { id: "del_25", img: "", name: "Набор Atabekov 0.6+Экстра 0.5 (Акция)", price: 47300, returnable: true },
+        { id: "del_26", img: "", name: "Набор Atabekov Premium 3", price: 80000, returnable: true }
       ]
     };
 
     const categories = Object.keys(CATALOG);
     let activeCategory = categories[0];
     const cart = {};
+
+    function resolveImgSrc(img) {
+      if (!img) return "";
+      if (img.startsWith("http://") || img.startsWith("https://") || img.startsWith("/")) {
+        return img;
+      }
+      return IMG_BASE_PATH + img;
+    }
 
     function isReturnAllowed(item) {
       if (item.returnable === false) return false;
@@ -459,6 +525,27 @@
 
         const card = document.createElement("div");
         card.className = "card";
+
+        const imgSrc = resolveImgSrc(item.img);
+        if (imgSrc) {
+          const imgEl = document.createElement("img");
+          imgEl.className = "thumb";
+          imgEl.src = imgSrc;
+          imgEl.alt = item.name;
+          imgEl.loading = "lazy";
+          imgEl.onerror = () => {
+            const ph = document.createElement("div");
+            ph.className = "thumb-placeholder";
+            ph.textContent = "Нет фото";
+            imgEl.replaceWith(ph);
+          };
+          card.appendChild(imgEl);
+        } else {
+          const ph = document.createElement("div");
+          ph.className = "thumb-placeholder";
+          ph.textContent = "Нет фото";
+          card.appendChild(ph);
+        }
 
         const title = document.createElement("div");
         title.className = "title";
